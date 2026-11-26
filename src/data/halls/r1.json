@@ -1,0 +1,28 @@
+{
+  "id": "r1",
+  "name": "Пробуждение",
+  "zone": "ruins",
+  "width": 3840,
+  "height": 1080,
+  "farParallax": 0.3,
+  "air": "#0A215C",
+  "spawn": { "x": 220, "y": 790 },
+  "parts": [[0, 1920], [1920, 3840]],
+  "solids": [
+    { "id": "F1", "kind": "floor", "x": 0, "y": 790, "w": 1800, "h": 290, "baked": true, "hold": "thick masonry that continues down to the bottom edge" },
+    { "id": "L1", "kind": "ledge", "x": 620, "y": 560, "w": 380, "h": 95, "baked": true, "oneWay": true, "hold": "one thick stone pillar under its middle, standing on the floor" },
+    { "id": "H1", "kind": "hanging", "x": 1250, "y": 430, "w": 400, "h": 85, "baked": true, "oneWay": true, "hold": "two heavy iron chains from its ends up to the top edge" },
+    { "id": "F2", "kind": "floor", "x": 2080, "y": 790, "w": 1760, "h": 290, "baked": true, "hold": "thick masonry that continues down to the bottom edge" },
+    { "id": "L2", "kind": "ledge", "x": 2400, "y": 520, "w": 360, "h": 95, "baked": true, "oneWay": true, "hold": "one thick stone pillar under its middle, standing on the floor" },
+    { "id": "D1", "kind": "dais", "x": 3080, "y": 700, "w": 640, "h": 90, "baked": true, "hold": "a wide raised stone step sitting on the floor, its masonry merges into the floor below" }
+  ],
+  "supports": [
+    { "for": "L1", "kind": "pillar", "x": 755, "y": 655, "w": 110, "h": 135 },
+    { "for": "H1", "kind": "chain", "x": 1290, "y": 0, "h": 430 },
+    { "for": "H1", "kind": "chain", "x": 1610, "y": 0, "h": 430 },
+    { "for": "L2", "kind": "pillar", "x": 2525, "y": 615, "w": 110, "h": 175 }
+  ],
+  "live": [
+    { "type": "altar", "id": "A1", "x": 3400, "y": 700 }
+  ]
+}
