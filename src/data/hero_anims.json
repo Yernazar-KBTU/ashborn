@@ -1,12 +1,13 @@
 {
  "run": {
-  "fw": 195,
-  "fh": 181,
-  "ax": 0.5216,
-  "ay": 0.9779,
-  "n": 8,
-  "fps": 14,
-  "loop": true
+  "fw": 385,
+  "fh": 274,
+  "ax": 0.6091,
+  "ay": 0.9708,
+  "n": 10,
+  "fps": 16,
+  "loop": true,
+  "v2": true
  },
  "idle": {
   "fw": 184,
@@ -45,31 +46,40 @@
   "loop": false
  },
  "attack1": {
-  "fw": 199,
-  "fh": 190,
-  "ax": 0.48,
-  "ay": 0.9789,
-  "n": 6,
-  "fps": 14,
-  "loop": false
+  "fw": 582,
+  "fh": 289,
+  "ax": 0.3246,
+  "ay": 0.9723,
+  "n": 12,
+  "fps": 18,
+  "loop": false,
+  "sheet": "combo",
+  "start": 0,
+  "end": 3
  },
  "attack2": {
-  "fw": 200,
-  "fh": 193,
-  "ax": 0.4838,
-  "ay": 0.9793,
-  "n": 6,
-  "fps": 14,
-  "loop": false
+  "fw": 582,
+  "fh": 289,
+  "ax": 0.3246,
+  "ay": 0.9723,
+  "n": 12,
+  "fps": 18,
+  "loop": false,
+  "sheet": "combo",
+  "start": 4,
+  "end": 7
  },
  "attack3": {
-  "fw": 205,
-  "fh": 189,
-  "ax": 0.4761,
-  "ay": 0.9788,
-  "n": 6,
-  "fps": 14,
-  "loop": false
+  "fw": 582,
+  "fh": 289,
+  "ax": 0.3246,
+  "ay": 0.9723,
+  "n": 12,
+  "fps": 18,
+  "loop": false,
+  "sheet": "combo",
+  "start": 8,
+  "end": 11
  },
  "downstrike": {
   "fw": 193,
@@ -106,5 +116,15 @@
   "n": 8,
   "fps": 9,
   "loop": false
+ },
+ "combo": {
+  "fw": 582,
+  "fh": 289,
+  "ax": 0.3246,
+  "ay": 0.9723,
+  "n": 12,
+  "fps": 18,
+  "loop": false,
+  "v2": true
  }
 }

@@ -182,7 +182,7 @@ export class HallScene extends Phaser.Scene {
     if (!b.onGround && this.inp.isDown('down')) { this.startAct('downstrike', 0.6); return; }
     if (b.onGround && Math.abs(b.vx) < 1) {
       this.combo = this.comboT > 0 ? (this.combo % 3) + 1 : 1;
-      this.startAct(`attack${this.combo}` as KairAnim, 0.42);
+      this.startAct(`attack${this.combo}` as KairAnim, this.combo === 3 ? 0.26 : 0.24);
       this.kair.slashArc(this.combo);
     } else {
       this.act = { kind: 'runattack', t: 0, dur: 0.18 };

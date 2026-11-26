@@ -4,7 +4,7 @@ import { Chain } from './Chain';
 
 // Вид Кайра (шаг 5): спрайт-листы от эталона + пламя/крылья частицами + живая цепь + следы ударов.
 // Логика движения живёт в сцене/системах; сюда приходят только положение, скорость и состояние.
-type Meta = { fw: number; fh: number; ax: number; ay: number; n: number; fps: number; loop: boolean };
+type Meta = { fw: number; fh: number; ax: number; ay: number; n: number; fps: number; loop: boolean; sheet?: string; start?: number; end?: number; v2?: boolean };
 const ANIMS = animsJson as Record<string, Meta>;
 export type KairAnim = 'idle' | 'run' | 'jump' | 'fall' | 'dash' | 'attack1' | 'attack2' | 'attack3' | 'downstrike' | 'throw' | 'hurt' | 'rebirth';
 
@@ -29,7 +29,7 @@ export class KairView {
   x = 0; y = 0;
 
   static preload(scene: Phaser.Scene) {
-    for (const [k, m] of Object.entries(ANIMS)) scene.load.spritesheet(`kair_${k}`, `assets/hero/${k}.png`, { frameWidth: m.fw, frameHeight: m.fh });
+    for (const [k, m] of Object.entries(ANIMS)) if (!m.sheet) scene.load.spritesheet(`kair_${k}`, `assets/hero/${k}.png`, { frameWidth: m.fw, frameHeight: m.fh });
     scene.load.image('sickle', 'assets/hero/sickle.png');
   }
 
@@ -38,7 +38,9 @@ export class KairView {
   constructor(private scene: Phaser.Scene, depth: number) {
     for (const [k, m] of Object.entries(ANIMS)) {
       if (!scene.anims.exists(`kair_${k}`)) {
-        scene.anims.create({ key: `kair_${k}`, frames: scene.anims.generateFrameNumbers(`kair_${k}`), frameRate: m.fps, repeat: m.loop ? -1 : 0 });
+        const tex = `kair_${m.sheet ?? k}`;
+        const frames = m.sheet ? scene.anims.generateFrameNumbers(tex, { start: m.start, end: m.end }) : scene.anims.generateFrameNumbers(tex);
+        scene.anims.create({ key: `kair_${k}`, frames, frameRate: m.fps, repeat: m.loop ? -1 : 0 });
       }
     }
     // крылья и шлейф — позади тела; грива — над головой
@@ -135,6 +137,7 @@ export class KairView {
       const pommel = this.point({ x: HAND.x - 10, y: HAND.y + 14 });
       this.chain.step(dt, hand.x, hand.y + 6, pommel.x, pommel.y, 46);
     }
+    this.chain.setVisible(!!this.flying?.visible || !(ANIMS[this.cur]?.v2 || ANIMS[this.cur]?.sheet));
     this.chain.draw(t);
     // дуги ударов: огненный полумесяц, гаснет за 0.16 с
     const g = this.slash; g.clear();
