@@ -16,7 +16,9 @@ VERIFIED: yes
 | playwright + chromium | 1.65 / 1255 | headless-кадры (tools/capture.mjs) |
 | eslint + typescript-eslint | 10 / 8 | линтер |
 | codex CLI | — | картинки (tools/gen.sh) |
-| ffmpeg, Pillow, say | — | звук, вырезка, временная озвучка |
+| ffmpeg / ffprobe | ~/.local/bin (не в PATH: звать полным путём) | звук, видео-кадры |
+| Pillow, say, sips | — | вырезка, временная озвучка |
+| prettier | 3 | формат |
 
 ## Agent integrations
 Скиллы в .claude/skills/ (phaser-core, platformer, game-feel …) и документация в node_modules/phaser/skills/. MCP движка не нужен (код в репозитории); Playwright MCP не ставим — съёмка через capture.mjs.
@@ -33,5 +35,6 @@ EDITOR: none — the code is in the repository
 - Кадры только headless (capture.mjs). Окно браузера автора без спроса не открывать; RUN (--open) — только когда автор просит поиграть.
 - FPS мерить только в настоящем Chrome с окном и только с разрешения автора.
 - Не запускать `npm audit fix --force`.
+- Homebrew и git-lfs не стоят: репозиторий локальный, push не делаем; картинки хранятся в git как есть (references/ и mood_only/ в .gitignore).
 - typescript 7 не ставить, пока typescript-eslint его не поддерживает.
 - Генерации Codex строго по одной; флаги -i после текста промпта (tools/gen.sh так и делает).

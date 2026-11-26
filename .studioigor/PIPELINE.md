@@ -26,7 +26,7 @@ files: CONCEPT.md
 ## Phase 2 — Style
 files: ART_BIBLE.md
 - [ ] ≥3 directions with real references shown on the board — check: manual SKIP: стиль уже утверждён автором (concepts/approved), доску направлений по CLAUDE.md не собираем; сделана проба тона
-- [ ] user locked the style — check: user
+- [x] user locked the style — check: user
 - [x] art bible: hex palette, lighting, form, ≥3 signature techniques, "forbidden" — check: manual
 
 ## Phase 3 — Platform and engine
@@ -37,11 +37,11 @@ files: TECH.md
 
 ## Phase 4 — Environment
 files: ENV.md
-- [ ] research of the best engine setup done — check: test -s .studioigor/research/environment.md
-- [ ] full setup installed: engine, CLI, plugin/skills, MCP, tests, linter, export — check: python3 {skill}/scripts/envcheck.py --engine {engine}
-- [ ] editor MCP connected: `claude mcp list` ✔ and a real tool call succeeded — check: manual
-- [ ] hello project: TEST and CAPTURE pass (studio.py verify) — check: grep -q "^VERIFIED: yes" .studioigor/ENV.md
-- [ ] user saw the project running on their machine — check: user
+- [x] research of the best engine setup done — check: test -s .studioigor/research/environment.md
+- [ ] full setup installed: engine, CLI, plugin/skills, MCP, tests, linter, export — check: python3 {skill}/scripts/envcheck.py --engine {engine} SKIP: нет только brew/git-lfs (нужен пароль автора, а push не делаем), Playwright MCP (съёмка через capture.mjs); ffmpeg в ~/.local/bin
+- [ ] editor MCP connected: `claude mcp list` ✔ and a real tool call succeeded — check: manual SKIP: Phaser: код в репозитории, редактора нет; MCP не нужен (research/environment.md)
+- [x] hello project: TEST and CAPTURE pass (studio.py verify) — check: grep -q "^VERIFIED: yes" .studioigor/ENV.md
+- [x] user saw the project running on their machine — check: user
 
 ## Phase 5 — Assets and look-dev
 files: ASSETS.md
