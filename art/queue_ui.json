@@ -1,0 +1,20 @@
+[
+ {
+  "type": "image",
+  "out": "art/title/logo.png",
+  "refs": [
+   "art/title/title_bg.png",
+   "art/hero/kair_ref_v2.png"
+  ],
+  "prompt": "A beautiful game title LOGO with the word ASHBORN (exactly these 7 Latin capital letters A-S-H-B-O-R-N, spelled correctly, one word), for a painterly fairy-tale metroidvania about a fire phoenix: elegant hand-crafted serif letters made of warm gold metal with molten glowing orange edges, small flames licking from the tops of the letters, a few embers floating, a delicate phoenix wing flourish sweeping under the word, the letter O shaped like a sun half covered by a dark eclipse disc. Wide horizontal composition, centred, the logo fills about 80% of the width. Soft stylized painterly like Ori and Trine, soft bloom. Background: perfectly flat pure magenta #FF00FF everywhere, no shadow, no other text, no frame border."
+ },
+ {
+  "type": "image",
+  "out": "art/fx/bossbar.png",
+  "refs": [
+   "art/boss/morn_ref.png",
+   "art/concepts/tone/temple_dark.png"
+  ],
+  "prompt": "A game UI BOSS HEALTH BAR FRAME for the boss 'Guardian of the Eclipse': a very long thin horizontal frame (about 12 times wider than tall) of dark violet-black iron with tarnished silver-violet ornaments, at the left end a round emblem of a black eclipse disc with a pale violet corona, at the right end a small spiked crescent, thin engraved runes along the frame; the inner bar area is EMPTY and flat magenta (it will be filled by the game). Soft stylized painterly like Ori and Trine, clean readable shapes. Background: perfectly flat pure magenta #FF00FF everywhere, no shadow, no other text, no frame border."
+ }
+]
