@@ -12,9 +12,9 @@ export const newBoss = (x: number, y: number): Boss => ({ x, y, face: -1, hp: B.
   hurtT: 0, vy: 0, jumpX: x, orbs: [], seq: 0 });
 
 const TIM: Record<BossAttack, { windup: number; strike: number; window: number }> = {
-  sweep: { windup: 0.9, strike: 0.35, window: 1.1 },
-  slam: { windup: 0.8, strike: 0.7, window: 1.2 },
-  orbs: { windup: 0.7, strike: 0.6, window: 0.9 },
+  sweep: { windup: 1.1, strike: 0.35, window: 1.4 },
+  slam: { windup: 1.0, strike: 0.7, window: 1.5 },
+  orbs: { windup: 0.9, strike: 0.6, window: 1.1 },
 };
 
 export function stepBoss(b: Boss, dt: number, hx: number, arenaW: number) {
@@ -63,13 +63,14 @@ export function bossHazards(b: Boss) {
 }
 
 // попадание по боссу: огонь серпа поджигает (если жар ≥ ступени), урон проходит только по горящему
-export function hitBoss(b: Boss, dmg: number, stage: number, fire: boolean): 'ignite' | 'hit' | 'immune' | 'kill' {
+export function hitBoss(b: Boss, dmg: number, stage: number, fire: boolean): 'ignite' | 'hit' | 'immune' | 'kill' | 'skip' {
   if (b.st === 'dead' || b.st === 'intro' || b.st === 'phase') return 'immune';
+  if (b.hurtT > 0) return 'skip'; // короткая неуязвимость после попадания
   if (b.burn <= 0) {
     if (stage >= B.igniteStage || fire) { b.burn = B.burnTime; return 'ignite'; }
     return 'immune';
   }
-  b.hp -= dmg; b.hurtT = 0.15;
+  b.hp -= dmg; b.hurtT = B.hitCooldown;
   if (b.hp <= 0) { b.st = 'dead'; b.t = 0; return 'kill'; }
   if (b.phase === 1 && b.hp <= B.hp * B.phase2) { b.st = 'phase'; b.t = 0; b.burn = 0; b.orbs = []; }
   return 'hit';

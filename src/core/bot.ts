@@ -16,6 +16,7 @@ export class BotInput extends Input {
   private press = new Set<Action>();
   private best = 0; private bestT = 0; private t = 0; private hookT = 0; private jumpT = 0;
   stuck: string[] = [];
+  heat = 0; hp = 3; // жар и здоровье героя
   private hall = '';
   reset() { this.best = 0; this.bestT = this.t; }
   onStuck?: (msg: string) => void;
@@ -50,10 +51,18 @@ export class BotInput extends Input {
       }
     }
     for (const a of v.altars) if (!a.lit && Math.abs(a.x - m.x) < 160 && Math.abs(a.y - m.y) < 200) { this.want.delete('right'); this.press.add('attack'); }
+    if (this.hp <= 1 && this.heat >= 33) this.press.add('heal');
     if (v.boss) {
-      const dx = v.boss.x - m.x; this.want.delete('right'); this.want.add(dx > 0 ? 'right' : 'left');
-      if (Math.abs(dx) < 260) this.press.add(Math.random() < 0.1 ? 'whirl' : 'attack');
-      if (v.boss.st === 'windup' && m.onGround) { this.press.add('jump'); this.want.add('jump'); }
+      // «охотник»: держит дистанцию на замахе, бьёт в окно, разогревается вихрем
+      const dx = v.boss.x - m.x, st = v.boss.st; this.want.delete('right');
+      if (st === 'windup' || st === 'strike') {
+        if (v.boss.atk === 'sweep' && Math.abs(dx) < 450) { this.want.add(dx > 0 ? 'left' : 'right'); if (st === 'strike' && m.onGround) { this.press.add('jump'); this.want.add('jump'); } }
+        if (v.boss.atk === 'slam' && st === 'strike' && m.onGround) { this.press.add('jump'); this.want.add('jump'); }
+        if (v.boss.atk === 'orbs') { this.press.add('dash'); }
+      } else {
+        if (Math.abs(dx) > 200) this.want.add(dx > 0 ? 'right' : 'left');
+        else this.press.add(this.heat < 66 ? 'whirl' : 'attack');
+      }
       return;
     }
     if (!m.onGround) {

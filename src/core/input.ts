@@ -1,12 +1,12 @@
 // Ввод по event.code (физическая клавиша — работает в любой раскладке) + геймпад.
 // Нажатия копятся до следующего шага симуляции; время нажатия хранится для замера задержки.
-export type Action = 'left' | 'right' | 'up' | 'down' | 'jump' | 'attack' | 'dash' | 'hook' | 'throw' | 'whirl';
+export type Action = 'left' | 'right' | 'up' | 'down' | 'jump' | 'attack' | 'dash' | 'hook' | 'throw' | 'whirl' | 'heal';
 const KEYS: Record<string, Action> = {
   ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down',
   Space: 'jump', KeyZ: 'jump', KeyK: 'jump', KeyX: 'attack', KeyJ: 'attack', ShiftLeft: 'dash', ShiftRight: 'dash', KeyL: 'dash',
-  KeyC: 'hook', KeyI: 'hook', KeyV: 'throw', KeyU: 'throw', KeyQ: 'whirl', KeyO: 'whirl',
+  KeyC: 'hook', KeyI: 'hook', KeyV: 'throw', KeyU: 'throw', KeyQ: 'whirl', KeyO: 'whirl', KeyE: 'heal',
 };
-const PAD: [number, Action][] = [[0, 'jump'], [2, 'attack'], [5, 'dash'], [7, 'dash'], [4, 'hook'], [6, 'hook'], [3, 'throw'], [1, 'whirl'], [14, 'left'], [15, 'right'], [12, 'up'], [13, 'down']];
+const PAD: [number, Action][] = [[0, 'jump'], [2, 'attack'], [5, 'dash'], [7, 'dash'], [4, 'hook'], [6, 'hook'], [3, 'throw'], [1, 'whirl'], [8, 'heal'], [14, 'left'], [15, 'right'], [12, 'up'], [13, 'down']];
 
 export class Input {
   private held = new Set<Action>();

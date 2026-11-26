@@ -1,12 +1,84 @@
 {
-  "hero": { "hp": 3, "invuln": 1.0, "rebirthTime": 0.9, "knockback": 420 },
-  "attack": { "range": 150, "height": 140, "damage": [1, 1, 2], "downRange": 120, "throwDamage": 1, "whirlDamage": 1, "whirlRadius": 210, "dashDamage": 1 },
-  "embers": { "max": 100, "stage": [33, 66, 100], "runCap": 50, "runRate": 8, "hit": 9, "whirlRate": 18, "decayDelay": 6, "decayRate": 10, "healCost": 33, "strongMul": 2 },
-  "enemies": {
-    "crawler": { "hp": 3, "speed": 120, "aggro": 520, "range": 150, "windup": 0.6, "strike": 0.25, "window": 0.8, "lunge": 520 },
-    "shade": { "hp": 2, "speed": 170, "aggro": 620, "range": 260, "windup": 0.55, "strike": 0.45, "window": 0.9, "dive": 760 },
-    "guard": { "hp": 5, "speed": 80, "aggro": 480, "range": 180, "windup": 0.8, "strike": 0.25, "window": 1.1 }
+  "hero": {
+    "hp": 3,
+    "invuln": 1.2,
+    "rebirthTime": 0.9,
+    "knockback": 420
   },
-  "boss": { "hp": 36, "phase2": 0.5, "burnTime": 5.0, "igniteStage": 2, "gapP1": 1.4, "gapP2": 0.9 },
-  "wave": { "speed": 1500, "stun": 2.5 }
+  "attack": {
+    "range": 150,
+    "height": 140,
+    "damage": [
+      1,
+      1,
+      2
+    ],
+    "downRange": 120,
+    "throwDamage": 1,
+    "whirlDamage": 1,
+    "whirlRadius": 210,
+    "dashDamage": 1
+  },
+  "embers": {
+    "max": 100,
+    "stage": [
+      33,
+      66,
+      100
+    ],
+    "runCap": 50,
+    "runRate": 8,
+    "hit": 9,
+    "whirlRate": 18,
+    "decayDelay": 6,
+    "decayRate": 10,
+    "healCost": 33,
+    "strongMul": 2
+  },
+  "enemies": {
+    "crawler": {
+      "hp": 3,
+      "speed": 120,
+      "aggro": 520,
+      "range": 150,
+      "windup": 0.6,
+      "strike": 0.25,
+      "window": 0.8,
+      "lunge": 520
+    },
+    "shade": {
+      "hp": 2,
+      "speed": 170,
+      "aggro": 620,
+      "range": 260,
+      "windup": 0.55,
+      "strike": 0.45,
+      "window": 0.9,
+      "dive": 760
+    },
+    "guard": {
+      "hp": 5,
+      "speed": 80,
+      "aggro": 480,
+      "range": 180,
+      "windup": 0.8,
+      "strike": 0.25,
+      "window": 1.1
+    }
+  },
+  "boss": {
+    "hp": 70,
+    "phase2": 0.5,
+    "burnTime": 4.0,
+    "igniteStage": 2,
+    "gapP1": 1.6,
+    "gapP2": 1.1,
+    "igniteCost": 33,
+    "hitCooldown": 0.25,
+    "emberGain": 0.3
+  },
+  "wave": {
+    "speed": 1500,
+    "stun": 2.5
+  }
 }

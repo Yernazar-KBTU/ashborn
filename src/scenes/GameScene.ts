@@ -115,7 +115,6 @@ export class GameScene extends Phaser.Scene {
     this.bark(`enter:${h.id}`);
     const kb = this.input.keyboard!;
     kb.on('keydown-ESC', () => this.togglePause()); kb.on('keydown-P', () => this.togglePause());
-    kb.on('keydown-E', () => this.heal());
     window.addEventListener('keydown', () => audio.unlock(), { once: true });
     if (q.get('nohero') === '1') this.kair.sprite.setAlpha(0);
     window.__GAME__ = {
@@ -238,7 +237,7 @@ export class GameScene extends Phaser.Scene {
     run().time += dt;
     this.inp.poll();
     if (this.inp instanceof BotInput) {
-      const bi = this.inp; bi.onStuck = (msg) => { console.warn(msg); botLog.push(msg); };
+      const bi = this.inp; bi.heat = this.embers.v; bi.hp = run().hp; bi.onStuck = (msg) => { console.warn(msg); botLog.push(msg); };
       bi.think({ m: this.m, solids: this.solids, rings: this.rings, width: this.h.width, chain: this.mp.chainLength,
         enemies: this.enemies.map(({ e }) => ({ x: e.x, y: e.y, alive: e.alive, kind: e.kind, face: e.face })), altars: this.altars.map((a) => ({ x: a.l.x, y: a.l.y, lit: a.lit })),
         boss: this.boss && this.boss.st !== 'dead' ? { x: this.boss.x, st: this.boss.st, atk: this.boss.atk } : undefined }, dt, this.h.id);
@@ -249,6 +248,7 @@ export class GameScene extends Phaser.Scene {
     if (this.inp.take('attack')) this.attack();
     if (this.inp.take('throw')) this.startAct('throw', 0.5);
     if (this.inp.take('whirl')) this.startAct('whirl', 1.0);
+    if (this.inp.take('heal')) this.heal();
     const press = { jump: this.inp.take('jump'), dash: this.inp.take('dash'), hook: this.inp.take('hook') };
     this.acc += dt;
     while (this.acc >= STEP) {
@@ -359,10 +359,10 @@ export class GameScene extends Phaser.Scene {
         const bb = this.boss;
         if (!a?.hit.has('boss' + h.tag) && overlap(h.box, { x: bb.x, y: bb.y - 200, w: 220, h: 400 })) {
           a?.hit.add('boss' + h.tag);
-          const r = hitBoss(bb, h.dmg * mul, stageOf(this.embers), h.fire && stageOf(this.embers) >= 1);
+          const r = hitBoss(bb, h.dmg, stageOf(this.embers), false);
           if (r === 'immune') { audio.sfx('block'); this.spark(bb.x, bb.y - 200, 0xc9a8ff); if (!this.firstImmune) { this.firstImmune = true; this.bark('boss:first_immune'); } }
-          else if (r === 'ignite') { audio.sfx('ignite'); this.toast('Страж горит — бей!'); this.burst(bb.x, bb.y - 200, 30); }
-          else { onHit(this.embers); this.freeze = 0.06; audio.sfx('hit'); this.spark(bb.x, bb.y - 200, 0xffb43a); this.cameras.main.shake(100, 0.003); }
+          else if (r === 'ignite') { this.embers.v = Math.max(0, this.embers.v - C.boss.igniteCost); audio.sfx('ignite'); this.toast('Страж горит — бей!'); this.burst(bb.x, bb.y - 200, 30); }
+          else if (r !== 'skip') { onHit(this.embers, C.boss.emberGain); this.freeze = 0.06; audio.sfx('hit'); this.spark(bb.x, bb.y - 200, 0xffb43a); this.cameras.main.shake(100, 0.003); }
           if (bb.st === 'phase') { this.bark('boss:phase'); audio.sfx('roar'); }
           if (r === 'kill') this.bossDead();
         }
@@ -371,6 +371,7 @@ export class GameScene extends Phaser.Scene {
     if (this.m.dashT <= 0) this.dashHit = undefined;
   }
   private dashHit?: Set<string>;
+  private hurtCount = 0;
 
   private enemiesStep(dt: number) {
     const b = this.m;
@@ -382,7 +383,7 @@ export class GameScene extends Phaser.Scene {
 
   private hurt(fromX: number) {
     const R = run();
-    R.hp--; this.invuln = C.hero.invuln; audio.sfx('hurt'); this.cameras.main.shake(150, 0.005);
+    R.hp--; this.hurtCount++; this.invuln = C.hero.invuln; audio.sfx('hurt'); this.cameras.main.shake(150, 0.005);
     this.m.vx = Math.sign(this.m.x - fromX) * C.hero.knockback;
     if (R.hp <= 0) { this.die(); return; }
     this.startAct('hurt', 0.34);
@@ -683,7 +684,7 @@ export class GameScene extends Phaser.Scene {
     for (const s of C.embers.stage) hp.fillStyle(0x10122e, 1).fillRect(40 + 180 * s / 100 - 1, 98, 2, 10);
     botTimes[this.h.id] = (botTimes[this.h.id] ?? 0) + 1 / 60;
     window.__metrics = { completed: run().bossDone, events: [], stuck: botLog, times: botTimes, hall: this.h.id, hp: run().hp, embers: Math.round(this.embers.v), x: Math.round(b.x), y: Math.round(b.y),
-      lit: run().lit.length, secrets: run().secrets.length, deaths: run().deaths, enemies: this.enemies.filter((e) => e.e.alive).length, boss: this.boss ? this.boss.hp : -1, double: b.canDouble };
+      lit: run().lit.length, secrets: run().secrets.length, hurtCount: this.hurtCount, bossSt: this.boss?.st, burn: this.boss ? Math.round(this.boss.burn * 10) / 10 : 0, deaths: run().deaths, enemies: this.enemies.filter((e) => e.e.alive).length, boss: this.boss ? this.boss.hp : -1, double: b.canDouble };
   }
 
   // ---------------------------------------------------------------- утилиты
