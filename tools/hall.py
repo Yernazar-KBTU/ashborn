@@ -345,7 +345,7 @@ def cmd_coolfar(hp):
     a = np.array(Image.open(f).convert("RGB"))
     hsv = np.array(Image.fromarray(a).convert("HSV")).astype(float)
     hh, ss, vv = hsv[..., 0], hsv[..., 1], hsv[..., 2]
-    warm = (hh > 8) & (hh < 40) & (ss > 60) & (vv > 70)
+    warm = ((hh < 40) | (hh > 225)) & (ss > 40) & (vv > 50)
     hsv[..., 1] = np.where(warm, np.maximum(ss * 0.45, 95), ss); hsv[..., 2] = np.where(warm, vv * 0.8, vv)
     hsv[..., 0] = np.where(warm, 135, hh)  # холодный бирюзовый #5C93A2
     out = Image.fromarray(hsv.astype(np.uint8), mode="HSV").convert("RGB")

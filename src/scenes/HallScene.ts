@@ -198,28 +198,34 @@ export class HallScene extends Phaser.Scene {
     if (this.textures.exists('flame')) return;
     const cv = this.textures.createCanvas('flame', 48, 80)!; const c = cv.getContext();
     const g = c.createRadialGradient(24, 58, 2, 24, 50, 30);
-    g.addColorStop(0, 'rgba(255,255,255,0.95)'); g.addColorStop(0.5, 'rgba(255,255,255,0.75)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.8, 'rgba(255,255,255,0.95)'); g.addColorStop(1, 'rgba(255,255,255,0.55)');
     c.fillStyle = g; c.beginPath(); c.moveTo(24, 2);
     c.bezierCurveTo(40, 30, 46, 50, 40, 66); c.bezierCurveTo(34, 80, 14, 80, 8, 66); c.bezierCurveTo(2, 50, 8, 30, 24, 2); c.fill(); cv.refresh();
   }
 
   // огонь в чаше: языки пламени + искры + мягкий ореол; тепло реально освещает камень (Lights)
   private makeFire(x: number, y: number, s: number) {
-    const glow = this.add.image(x, y - 30 * s, 'softdot').setScale(9 * s, 7 * s).setTint(0xff8a2a).setAlpha(0)
+    const glow = this.add.image(x, y - 40 * s, 'softdot').setScale(8 * s, 8 * s).setTint(0xff8a2a).setAlpha(0)
       .setBlendMode(Phaser.BlendModes.ADD).setDepth(4.9);
     const e = this.add.particles(x, y, 'flame', {
       x: { min: -50 * s, max: 50 * s }, speedY: { min: -420 * s, max: -240 * s }, speedX: { min: -25, max: 25 },
       lifespan: { min: 450, max: 800 }, scale: { start: 1.7 * s, end: 0.3 * s }, alpha: { start: 0.85, end: 0 },
-      rotate: { min: -12, max: 12 }, color: [0xffc860, 0xffa030, 0xff6a1a, 0xc23a12], colorEase: 'sine.out',
+      rotate: { min: -12, max: 12 }, color: [0xffb43a, 0xff8a24, 0xff6a1a, 0xc23a12, 0x7a1a08], colorEase: 'sine.in',
       frequency: 18, quantity: 2, emitting: false,
     }).setDepth(5);
+    // ядро: светлое, низкое, в нижней трети пламени
+    const core = this.add.particles(x, y - 4 * s, 'softdot', {
+      x: { min: -26 * s, max: 26 * s }, speedY: { min: -110 * s, max: -60 * s }, lifespan: { min: 300, max: 480 },
+      scale: { start: 2.4 * s, end: 0.8 * s }, alpha: { start: 0.55, end: 0 }, color: [0xfff4c8, 0xffe9a0, 0xffb43a],
+      blendMode: 'ADD', frequency: 40, quantity: 1, emitting: false,
+    }).setDepth(5.05);
     const sparks = this.add.particles(x, y - 20 * s, 'softdot', {
       x: { min: -40 * s, max: 40 * s }, speedY: { min: -380, max: -200 }, speedX: { min: -60, max: 60 },
       lifespan: 900, scale: { start: 0.22, end: 0 }, alpha: { start: 1, end: 0 }, tint: 0xffc46a,
       blendMode: 'ADD', frequency: 120, emitting: false,
     }).setDepth(5.1);
     const start = e.start.bind(e);
-    e.start = (...args: Parameters<typeof e.start>) => { sparks.start(); this.tweens.add({ targets: glow, alpha: 0.5, duration: 400 }); return start(...args); };
+    e.start = (...args: Parameters<typeof e.start>) => { sparks.start(); core.start(); this.tweens.add({ targets: glow, alpha: 0.5, duration: 400 }); return start(...args); };
     return e;
   }
 
