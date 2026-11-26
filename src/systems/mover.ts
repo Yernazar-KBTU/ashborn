@@ -13,6 +13,7 @@ export type Mover = {
   x: number; y: number; vx: number; vy: number; w: number; h: number; face: number;
   onGround: boolean; coyoteT: number; jumpBufT: number; dashBufT: number; dashT: number; dashCd: number; airDash: boolean;
   jumping: boolean; hook?: { ring: Ring; len: number }; events: string[];
+  canDouble: boolean; airJumps: number;
 };
 
 export const STEP = 1 / 120;
@@ -21,7 +22,7 @@ export const jumpVOf = (p: MoveParams) => (2 * p.jumpHeight) / p.timeToApex;
 
 export function newMover(x: number, y: number): Mover {
   return { x, y, vx: 0, vy: 0, w: 56, h: 150, face: 1, onGround: false, coyoteT: 0, jumpBufT: 0, dashBufT: 0, dashT: 0, dashCd: 0,
-    airDash: true, jumping: false, events: [] };
+    airDash: true, jumping: false, events: [], canDouble: false, airJumps: 0 };
 }
 
 function overlapX(m: Mover, s: Solid) { return m.x + m.w / 2 > s.x && m.x - m.w / 2 < s.x + s.w; }
@@ -51,7 +52,7 @@ export function stepMover(m: Mover, inp: MoveInput, p: MoveParams, solids: Solid
     m.vy += p.swingGravity * dt; m.vx += inp.dir * p.swingGravity * 0.35 * dt;
     m.vx *= p.swingDamping; m.vy *= p.swingDamping;
     let nx = m.x + m.vx * dt, ny = cy + m.vy * dt;
-    if (inp.hookHeld && m.hook.len > 90) m.hook.len = Math.max(90, m.hook.len - p.chainPullSpeed * dt * 0.5);
+    if (inp.hookHeld && m.hook.len > 220) m.hook.len = Math.max(220, m.hook.len - p.chainPullSpeed * dt * 0.5); // подтягивание до 220 px — дальше раскачка
     const dx = nx - r.x, dy = ny - r.y, d = Math.hypot(dx, dy) || 1;
     if (d > m.hook.len) { nx = r.x + (dx / d) * m.hook.len; ny = r.y + (dy / d) * m.hook.len; }
     m.vx = (nx - m.x) / dt; m.vy = (ny - cy) / dt;
@@ -70,6 +71,10 @@ export function stepMover(m: Mover, inp: MoveInput, p: MoveParams, solids: Solid
     m.vx = inp.dir * p.runSpeed;
     if (m.jumpBufT > 0 && (m.onGround || m.coyoteT > 0)) {
       m.vy = -jumpVOf(p); m.jumping = true; m.onGround = false; m.coyoteT = 0; m.jumpBufT = 0; m.events.push('jump');
+    }
+    else if (m.jumpBufT > 0 && m.canDouble && m.airJumps > 0) {
+      // двойной прыжок крыльями (способность из колодца r5)
+      m.vy = -jumpVOf(p) * 0.92; m.jumping = true; m.airJumps--; m.jumpBufT = 0; m.events.push('jump2');
     }
     if (m.jumping && !inp.jumpHeld && m.vy < 0) { m.vy *= p.jumpCutMul; m.jumping = false; } // переменная высота
     m.vy += g * (m.vy > 0 ? p.fallGravityMul : 1) * dt;
@@ -105,7 +110,7 @@ function collide(m: Mover, solids: Solid[], worldW: number, dt: number, p: MoveP
       m.y = s.y + s.h + m.h; m.vy = 0;
     }
   }
-  if (m.onGround) { m.airDash = true; m.jumping = false; if (!wasGround) m.events.push('land'); }
+  if (m.onGround) { m.airDash = true; m.jumping = false; m.airJumps = 1; if (!wasGround) m.events.push('land'); }
   else if (wasGround && m.vy >= 0) m.coyoteT = p.coyote;
 }
 

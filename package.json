@@ -8,7 +8,9 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "tsc --noEmit && vitest run",
-    "lint": "eslint src"
+    "lint": "eslint src",
+    "prebuild": "python3 tools/manifest.py",
+    "predev": "python3 tools/manifest.py"
   },
   "dependencies": {
     "phaser": "^4.2.1"

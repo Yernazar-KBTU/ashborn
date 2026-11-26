@@ -184,7 +184,7 @@ export class HallScene extends Phaser.Scene {
     if (!b.onGround && this.inp.isDown('down')) { this.startAct('downstrike', 0.6); return; }
     if (b.onGround && Math.abs(b.vx) < 1) {
       this.combo = this.comboT > 0 ? (this.combo % 3) + 1 : 1;
-      this.startAct(`attack${this.combo}` as KairAnim, this.combo === 3 ? 0.26 : 0.24);
+      this.startAct(`attack${this.combo}` as KairAnim, 10 / 24); // 10 кадров при 24 к/с
       this.kair.slashArc(this.combo);
     } else {
       this.act = { kind: 'runattack', t: 0, dur: 0.18 };
@@ -307,8 +307,8 @@ export class HallScene extends Phaser.Scene {
     if (a) {
       a.t += dt;
       // финишер и удар вниз: стоп-кадр + тряска (полноценно — на попадании по врагу, шаг 7)
-      if (!this.hitDone && ((a.kind === 'attack3' && a.t > 0.12) || (a.kind === 'downstrike' && b.onGround && a.t > 0.15))) {
-        this.hitDone = true; this.freezeT = 0.07; this.cameras.main.shake(140, 0.006);
+      if (!this.hitDone && ((a.kind === 'attack3' && a.t > 6.5 / 24) || (a.kind === 'downstrike' && b.onGround && a.t > 0.15))) {
+        this.hitDone = true; this.freezeT = 0.06; this.cameras.main.shake(120, 0.0035);
       }
       if (a.kind === 'throw') { const k = a.t / a.dur; this.kair.throwSickle(k < 0.3 || k > 0.86 ? 0 : Math.sin((k - 0.3) / 0.56 * Math.PI), THROW_D); }
       if (a.t >= a.dur || (a.kind === 'downstrike' && b.onGround && a.t > 0.15)) { if (a.kind === 'throw') this.kair.throwSickle(0, 0); this.act = undefined; }
@@ -353,7 +353,7 @@ export class HallScene extends Phaser.Scene {
     if (b.dashT > 0 && k.anim !== 'dash') k.play('dash');
     k.place(rx, ry, this.face);
     k.update(1 / 60, b.vx, b.vy, b.dashT > 0);
-    k.ghosts(1 / 60, b.dashT > 0 || (!!act && (act.kind.startsWith('attack') || act.kind === 'downstrike') && act.t < 0.16));
+    k.ghosts(1 / 60, b.dashT > 0 || (!!act && (act.kind.startsWith('attack') || act.kind === 'downstrike') && act.t > 0.16 && act.t < 0.32));
     // камера: мягкое следование с опережением
     const cam = this.cameras.main;
     cam.scrollX += (rx + this.face * 220 - cam.width / 2 - cam.scrollX) * 0.07;

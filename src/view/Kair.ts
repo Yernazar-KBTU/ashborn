@@ -6,12 +6,14 @@ import { Chain } from './Chain';
 // Логика движения живёт в сцене/системах; сюда приходят только положение, скорость и состояние.
 type Meta = { fw: number; fh: number; ax: number; ay: number; n: number; fps: number; loop: boolean; sheet?: string; start?: number; end?: number; v2?: boolean };
 const ANIMS = animsJson as Record<string, Meta>;
+// общий масштаб героя в игре: Кайр ~1/7 высоты кадра, как на утверждённых кадрах
+export const KAIR_SCALE = 0.82;
 export type KairAnim = 'idle' | 'run' | 'jump' | 'fall' | 'dash' | 'attack1' | 'attack2' | 'attack3' | 'downstrike' | 'throw' | 'hurt' | 'rebirth' | 'whirl';
 
 // Точки на теле относительно опоры (ступни), при взгляде вправо, в px игры.
-const HAND = { x: 30, y: -56 };
-const HEAD = { x: 4, y: -128 };
-const BACK = { x: -22, y: -72 };
+const HAND = { x: 30 * KAIR_SCALE, y: -56 * KAIR_SCALE };
+const HEAD = { x: 4 * KAIR_SCALE, y: -128 * KAIR_SCALE };
+const BACK = { x: -22 * KAIR_SCALE, y: -72 * KAIR_SCALE };
 
 export class KairView {
   sprite: Phaser.GameObjects.Sprite;
@@ -51,7 +53,7 @@ export class KairView {
       alpha: { start: 0.7, end: 0 }, color: [0xffd27a, 0xff9a30, 0xff5a1a], blendMode: 'ADD',
       frequency: 60, quantity: 1,
     }).setDepth(depth - 0.1);
-    this.sprite = scene.add.sprite(0, 0, 'kair_run', 0).setDepth(depth).setLighting(false);
+    this.sprite = scene.add.sprite(0, 0, 'kair_run', 0).setDepth(depth).setLighting(false).setScale(KAIR_SCALE);
     this.mane = scene.add.particles(0, 0, 'flame', {
       x: { min: -18, max: 14 }, y: { min: -10, max: 10 },
       speedX: { onEmit: () => -this.face * 50 + this.wind.x }, speedY: { onEmit: () => -90 + this.wind.y },
@@ -86,10 +88,10 @@ export class KairView {
   ghosts(dt: number, on: boolean) {
     this.ghostT -= dt;
     if (!on || this.ghostT > 0) return;
-    this.ghostT = 0.035;
+    this.ghostT = 0.05;
     const s = this.sprite, f = s.frame;
     const g = this.scene.add.image(s.x, s.y, s.texture.key, f.name).setOrigin(s.originX, s.originY).setFlipX(s.flipX)
-      .setTint(0xff7a2a).setAlpha(0.45).setBlendMode(Phaser.BlendModes.ADD).setDepth(s.depth - 0.05);
+      .setTint(0xff7a2a).setAlpha(0.28).setScale(KAIR_SCALE).setBlendMode(Phaser.BlendModes.ADD).setDepth(s.depth - 0.05);
     this.scene.tweens.add({ targets: g, alpha: 0, duration: 220, onComplete: () => g.destroy() });
   }
 
@@ -111,7 +113,7 @@ export class KairView {
   throwSickle(k: number, dist: number) {
     this.throwing = k > 0;
     if (k <= 0) { if (!this.hooked) this.flying?.setVisible(false); return; }
-    if (!this.flying) this.flying = this.scene.add.image(0, 0, 'sickle').setDepth(this.sprite.depth + 0.03);
+    if (!this.flying) this.flying = this.scene.add.image(0, 0, 'sickle').setDepth(this.sprite.depth + 0.03).setScale(KAIR_SCALE);
     const h = this.point(HAND);
     this.flying.setVisible(true).setPosition(h.x + this.face * dist * k, h.y - 8).setFlipX(this.face < 0)
       .setRotation(this.scene.time.now / 1000 * 18 * this.face);
@@ -122,7 +124,7 @@ export class KairView {
   hook(r?: { x: number; y: number }) {
     this.hooked = r;
     if (r) {
-      if (!this.flying) this.flying = this.scene.add.image(0, 0, 'sickle').setDepth(this.sprite.depth + 0.03);
+      if (!this.flying) this.flying = this.scene.add.image(0, 0, 'sickle').setDepth(this.sprite.depth + 0.03).setScale(KAIR_SCALE);
       this.flying.setVisible(true).setPosition(r.x, r.y - 20).setRotation(0).setFlipX(this.face < 0);
     } else if (this.flying && !this.throwing) this.flying.setVisible(false);
   }

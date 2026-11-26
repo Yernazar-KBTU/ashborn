@@ -1,0 +1,32 @@
+{
+  "speakers": {
+    "kair": { "name": "Кайр", "color": "#ffb43a" },
+    "ilva": { "name": "Ильва", "color": "#ffe9a0" },
+    "chirik": { "name": "Чирик", "color": "#a9d4ff" },
+    "morn": { "name": "Морн", "color": "#c9a8ff" }
+  },
+  "lines": [
+    { "id": "r1_start", "trigger": "enter:r1", "who": "chirik", "text": "Ой! Живой? Ты горишь! Туда, за мной, там было тепло!" },
+    { "id": "r1_kair", "trigger": "after:r1_start", "who": "kair", "text": "Остыл? Ничего. Я горю за двоих." },
+    { "id": "r1_altar", "trigger": "altar:A1", "who": "ilva", "text": "Ты зажёг меня, страж. Пепел не враг — это огонь, который забыл себя." },
+    { "id": "r1_altar2", "trigger": "after:r1_altar", "who": "ilva", "text": "Алтари ведут к Храму. Если упадёшь — встанешь здесь." },
+    { "id": "r2_start", "trigger": "enter:r2", "who": "chirik", "text": "Пропасть! Видишь огненные кольца? Цепь, цепь бросай! C — и держи!" },
+    { "id": "r3_start", "trigger": "enter:r3", "who": "chirik", "text": "Мосты из пепла. Если ты горишь слишком сильно — они не выдержат!" },
+    { "id": "r3_kair", "trigger": "embers:3", "who": "kair", "text": "Жар растёт. Чувствую крылья." },
+    { "id": "r4_start", "trigger": "enter:r4", "who": "chirik", "text": "Страж со щитом! Спереди не пробить — заходи со спины!" },
+    { "id": "r4_altar", "trigger": "altar:A2", "who": "ilva", "text": "Ещё один огонь вспомнил себя. Морн тоже был стражем, Кайр." },
+    { "id": "r5_start", "trigger": "enter:r5", "who": "kair", "text": "Колодец… Отсюда без крыльев не выбраться." },
+    { "id": "r5_altar", "trigger": "altar:A3", "who": "ilva", "text": "Раскрой крылья. Прыгай дважды — огонь держит тех, кто летит." },
+    { "id": "t1_start", "trigger": "enter:t1", "who": "morn", "text": "Возвращайся в пепел, мальчик. Там не больно." },
+    { "id": "t1_kair", "trigger": "after:t1_start", "who": "kair", "text": "Капитан?.. Это ты погасил Солнце?" },
+    { "id": "t2_start", "trigger": "enter:t2", "who": "chirik", "text": "Плиты ездят! Жаровни качаются! Я… я тут подожду." },
+    { "id": "t2_altar", "trigger": "altar:A4", "who": "ilva", "text": "Последний огонь перед ним. Он устал хоронить своих. Не дай ему тебя остудить." },
+    { "id": "t3_start", "trigger": "enter:t3", "who": "morn", "text": "Каждое Солнце сгорает. И стража сгорает с ним. Я закончил этот круг." },
+    { "id": "boss_ignite", "trigger": "boss:first_immune", "who": "ilva", "text": "Его броня из Затмения. Подожги его! Нужен сильный жар." },
+    { "id": "boss_phase", "trigger": "boss:phase", "who": "morn", "text": "Ты снова встаёшь. Сколько ещё раз ты хочешь сгореть?" },
+    { "id": "boss_phase_k", "trigger": "after:boss_phase", "who": "kair", "text": "Столько, сколько нужно." },
+    { "id": "boss_dead", "trigger": "boss:dead", "who": "morn", "text": "Тепло… Я и забыл, какое оно." },
+    { "id": "rebirth_1", "trigger": "rebirth:first", "who": "ilva", "text": "Встань. Огонь не умирает — он ждёт." },
+    { "id": "secret", "trigger": "secret:first", "who": "chirik", "text": "Тайник! Тут их несколько, я считаю!" }
+  ]
+}

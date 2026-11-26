@@ -81,10 +81,10 @@ def main():
     for i, (f, ox, fy) in enumerate(out):
         px = int(round(L - ox)) + i * fw; py = int(round(U - fy))
         sheet[py:py + f.shape[0], px:px + f.shape[1]] = f
-    d = ROOT / "public/assets/hero"; d.mkdir(parents=True, exist_ok=True)
+    d = ROOT / "public/assets" / (a[a.index("--dir") + 1] if "--dir" in a else "hero"); d.mkdir(parents=True, exist_ok=True)
     Image.fromarray(sheet).save(d / f"{name}.png", optimize=True)
     meta = {"fw": fw, "fh": fh, "ax": round(L / fw, 4), "ay": round(U / fh, 4), "n": n, "fps": fps, "loop": loop}
-    reg = ROOT / "src/data/hero_anims.json"; allm = json.loads(reg.read_text()) if reg.exists() else {}
+    reg = ROOT / (a[a.index("--reg") + 1] if "--reg" in a else "src/data/hero_anims.json"); allm = json.loads(reg.read_text()) if reg.exists() else {}
     meta["v2"] = True
     allm[name] = meta; reg.write_text(json.dumps(allm, indent=1))
     if "--debug" in a:

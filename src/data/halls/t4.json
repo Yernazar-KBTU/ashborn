@@ -1,0 +1,101 @@
+{
+ "id": "t4",
+ "name": "Арена Стража Затмения",
+ "zone": "temple",
+ "zoneName": "Храм Затмения",
+ "width": 1920,
+ "height": 1080,
+ "farParallax": 0.3,
+ "far": "arena",
+ "air": "#120830",
+ "spawn": {
+  "x": 200,
+  "y": 820
+ },
+ "parts": [
+  [
+   0,
+   1920
+  ]
+ ],
+ "next": null,
+ "solids": [
+  {
+   "id": "F1",
+   "kind": "floor",
+   "x": 0,
+   "y": 820,
+   "w": 1920,
+   "h": 260,
+   "baked": true,
+   "hold": "thick masonry of big separate stones that continues down to the bottom edge"
+  },
+  {
+   "id": "L1",
+   "kind": "ledge",
+   "x": 120,
+   "y": 560,
+   "w": 300,
+   "h": 95,
+   "baked": true,
+   "oneWay": true,
+   "hold": "one thick stone pillar under its middle, standing on the floor"
+  },
+  {
+   "id": "L2",
+   "kind": "ledge",
+   "x": 1500,
+   "y": 560,
+   "w": 300,
+   "h": 95,
+   "baked": true,
+   "oneWay": true,
+   "hold": "one thick stone pillar under its middle, standing on the floor"
+  }
+ ],
+ "supports": [
+  {
+   "for": "L1",
+   "kind": "pillar",
+   "x": 215,
+   "y": 655,
+   "w": 110,
+   "h": 165
+  },
+  {
+   "for": "L2",
+   "kind": "pillar",
+   "x": 1595,
+   "y": 655,
+   "w": 110,
+   "h": 165
+  }
+ ],
+ "live": [
+  {
+   "type": "boss",
+   "id": "boss",
+   "x": 1300,
+   "y": 820
+  }
+ ],
+ "pits": [],
+ "arena": true,
+ "midParallax": 0.6,
+ "fgParallax": 1.3,
+ "fg": [
+  {
+   "name": "fgA",
+   "corner": "left",
+   "scale": 0.7
+  },
+  {
+   "name": "fgC",
+   "corner": "right",
+   "scale": 0.68
+  }
+ ],
+ "props": [],
+ "mid": [],
+ "rings": []
+}

@@ -4,7 +4,9 @@ export type HallData = {
   id: string; name: string; zone: string; width: number; height: number; farParallax: number; air: string;
   spawn: { x: number; y: number };
   solids: Solid[];
-  live: { type: string; id: string; x: number; y: number }[];
+  live: Live[];
+  next?: string | null; zoneName?: string; far?: string; farTint?: string; arena?: boolean;
+  rings?: { x: number; y: number }[];
   props?: { name: string; x: number; y: number; scale: number; flip?: boolean; glow?: 'cold' | 'fire'; decor?: boolean }[];
   mid?: { name: string; x: number; y: number; scale: number; flip?: boolean }[];
   midParallax?: number;
@@ -12,6 +14,8 @@ export type HallData = {
   fgParallax?: number;
   pits?: number[][];
 };
+
+export type Live = { type: string; id?: string; x: number; y: number; w?: number; top?: number; len?: number; period?: number; phase?: number; to?: string; side?: string; cutscene?: string; ability?: string };
 
 export type Body = { x: number; y: number; vx: number; vy: number; w: number; h: number; onGround: boolean };
 

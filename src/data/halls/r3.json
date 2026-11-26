@@ -1,0 +1,253 @@
+{
+ "id": "r3",
+ "name": "Пепельные мосты",
+ "zone": "ruins",
+ "zoneName": "Пепельные руины",
+ "width": 5760,
+ "height": 1080,
+ "farParallax": 0.3,
+ "far": "ruinsB",
+ "air": "#121a4a",
+ "spawn": {
+  "x": 160,
+  "y": 820
+ },
+ "parts": [
+  [
+   0,
+   1920
+  ],
+  [
+   1920,
+   3840
+  ],
+  [
+   3840,
+   5760
+  ]
+ ],
+ "next": "r4",
+ "solids": [
+  {
+   "id": "F1",
+   "kind": "floor",
+   "x": 0,
+   "y": 820,
+   "w": 900,
+   "h": 260,
+   "baked": true,
+   "hold": "thick masonry of big separate stones that continues down to the bottom edge"
+  },
+  {
+   "id": "F2",
+   "kind": "floor",
+   "x": 2100,
+   "y": 760,
+   "w": 900,
+   "h": 320,
+   "baked": true,
+   "hold": "thick masonry of big separate stones that continues down to the bottom edge"
+  },
+  {
+   "id": "H1",
+   "kind": "hanging",
+   "x": 2350,
+   "y": 470,
+   "w": 360,
+   "h": 85,
+   "baked": true,
+   "oneWay": true,
+   "hold": "two heavy iron chains from its ends up to the top edge"
+  },
+  {
+   "id": "F3",
+   "kind": "floor",
+   "x": 3500,
+   "y": 800,
+   "w": 340,
+   "h": 280,
+   "baked": true,
+   "hold": "thick masonry of big separate stones that continues down to the bottom edge"
+  },
+  {
+   "id": "F4",
+   "kind": "floor",
+   "x": 4400,
+   "y": 760,
+   "w": 1360,
+   "h": 320,
+   "baked": true,
+   "hold": "thick masonry of big separate stones that continues down to the bottom edge"
+  },
+  {
+   "id": "L4",
+   "kind": "ledge",
+   "x": 4900,
+   "y": 520,
+   "w": 340,
+   "h": 95,
+   "baked": true,
+   "oneWay": true,
+   "hold": "one thick stone pillar under its middle, standing on the floor"
+  }
+ ],
+ "supports": [
+  {
+   "for": "H1",
+   "kind": "chain",
+   "x": 2390,
+   "y": 0,
+   "h": 470
+  },
+  {
+   "for": "H1",
+   "kind": "chain",
+   "x": 2670,
+   "y": 0,
+   "h": 470
+  },
+  {
+   "for": "L4",
+   "kind": "pillar",
+   "x": 5015,
+   "y": 615,
+   "w": 110,
+   "h": 145
+  }
+ ],
+ "live": [
+  {
+   "type": "altar",
+   "id": "A2b",
+   "x": 3680,
+   "y": 800
+  },
+  {
+   "type": "bridge",
+   "id": "b1",
+   "x": 900,
+   "y": 820,
+   "w": 1200
+  },
+  {
+   "type": "bridge",
+   "id": "b2",
+   "x": 3000,
+   "y": 780,
+   "w": 500
+  },
+  {
+   "type": "shade",
+   "id": "e1",
+   "x": 1500,
+   "y": 560
+  },
+  {
+   "type": "shade",
+   "id": "e2",
+   "x": 3200,
+   "y": 520
+  },
+  {
+   "type": "crawler",
+   "id": "e3",
+   "x": 2500,
+   "y": 760
+  },
+  {
+   "type": "secret",
+   "id": "s3",
+   "x": 2530,
+   "y": 400
+  },
+  {
+   "type": "bridge",
+   "id": "b3",
+   "x": 3840,
+   "y": 800,
+   "w": 560
+  },
+  {
+   "type": "shade",
+   "id": "e4",
+   "x": 4300,
+   "y": 560
+  },
+  {
+   "type": "crawler",
+   "id": "e5",
+   "x": 5200,
+   "y": 760
+  },
+  {
+   "type": "shade",
+   "id": "e6",
+   "x": 5500,
+   "y": 480
+  },
+  {
+   "type": "exit",
+   "to": "r4",
+   "side": "right"
+  }
+ ],
+ "pits": [
+  [
+   900,
+   2100
+  ],
+  [
+   3000,
+   3500
+  ],
+  [
+   3840,
+   4400
+  ]
+ ],
+ "midParallax": 0.6,
+ "fgParallax": 1.3,
+ "fg": [
+  {
+   "name": "fgA",
+   "corner": "left",
+   "scale": 0.7
+  },
+  {
+   "name": "fgC",
+   "corner": "right",
+   "scale": 0.68
+  }
+ ],
+ "props": [
+  {
+   "name": "column",
+   "x": 369,
+   "y": 822,
+   "scale": 0.9,
+   "decor": true
+  },
+  {
+   "name": "column",
+   "x": 4777,
+   "y": 762,
+   "scale": 0.9,
+   "decor": true
+  }
+ ],
+ "mid": [
+  {
+   "name": "knight",
+   "x": 1144,
+   "y": 860,
+   "scale": 0.8
+  },
+  {
+   "name": "arch",
+   "x": 3028,
+   "y": 900,
+   "scale": 0.85
+  }
+ ],
+ "rings": []
+}

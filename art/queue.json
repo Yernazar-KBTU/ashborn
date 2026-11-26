@@ -1,0 +1,264 @@
+[
+ {
+  "type": "hall",
+  "id": "r2"
+ },
+ {
+  "type": "hall",
+  "id": "r3"
+ },
+ {
+  "type": "hall",
+  "id": "r4"
+ },
+ {
+  "type": "hall",
+  "id": "r5"
+ },
+ {
+  "type": "hall",
+  "id": "t1"
+ },
+ {
+  "type": "hall",
+  "id": "t2"
+ },
+ {
+  "type": "hall",
+  "id": "t3"
+ },
+ {
+  "type": "hall",
+  "id": "t4"
+ },
+ {
+  "type": "far",
+  "name": "ruinsB",
+  "content": "a ruined gallery of broken arches with hanging chains, two petrified grey-violet trees, a huge cracked bronze sun-bell hanging in the middle, tall windows with cold turquoise light shafts, ash drifts on cornices, violet wisteria from the top."
+ },
+ {
+  "type": "far",
+  "name": "templeA",
+  "temple": true,
+  "content": "a long temple nave: rows of tall kneeling stone statues of Sun Guard knights with bowed heads, between them a giant round window covered by a black eclipse disc with a thin pale violet corona, cold turquoise light pools on the floor, violet banners with eclipse signs."
+ },
+ {
+  "type": "far",
+  "name": "templeB",
+  "temple": true,
+  "content": "the temple's inner machinery: enormous dark chains and gears, stone counterweights, an eclipse engraving on a huge round stone door, cold violet light from narrow windows, hanging lanterns that are cold and dead."
+ },
+ {
+  "type": "far",
+  "name": "arena",
+  "temple": true,
+  "width": 1920,
+  "content": "a round eclipse sanctum: in the centre an enormous black eclipse disc with a thin violet-white corona fills the upper wall, a ring of broken statues of guards around it, steps of a dais, cold violet light rays."
+ },
+ {
+  "type": "image",
+  "out": "art/enemies/crawler_ref.png",
+  "refs": [
+   "concepts/approved/style_main.png",
+   "concepts/approved/style_combat.png"
+  ],
+  "prompt": "Game enemy reference: the ASH CRAWLER — a round fluffy blob of grey-violet ash with two glowing ember-orange eyes, small dark legs hidden under the ash, wisps of grey smoke on top, like the ash creatures in images 1 and 2. Strictly side view, facing LEFT (towards the hero who comes from the left). Full body, about 40% of the image height, centred. Background: perfectly flat pure magenta #FF00FF everywhere, no floor, no shadow, no ground line, no text, no numbers, no frame borders. Style exactly like the reference images: soft stylized painterly, slightly cartoony like Ori and Trine, rounded readable shapes, rich but clean detail, soft bloom on fire and glows, cold key light from the upper left."
+ },
+ {
+  "type": "image",
+  "out": "art/enemies/crawler_sheet.png",
+  "refs": [
+   "art/enemies/crawler_ref.png",
+   "concepts/approved/style_combat.png"
+  ],
+  "prompt": "A high-quality 2D game animation sprite sheet. EXACTLY the ASH CRAWLER from image 1, Strictly side view, facing LEFT (towards the hero who comes from the left). Top row (6 frames): crawl cycle, squashing and stretching like a fluffy slime, smoke wisps trailing. Bottom row (6 frames): ATTACK — 1 and 2 WIND-UP: it squashes down low, eyes flare bright, the ash puffs up (clear warning), 3 LUNGE forward with a bite, ash spraying, 4 extended bite, 5 and 6 RECOVERY: deflated and dazed, eyes dim (the open window).\nLayout: a grid of exactly 12 frames: 2 rows of 6 frames, read left to right, top row first, in time order; equal cells; the whole figure visible in every frame, same size in every frame; in each row all feet (or the lowest point) on the same baseline; wide empty magenta gaps between frames and rows.\nBackground: perfectly flat pure magenta #FF00FF everywhere, no floor, no shadow, no ground line, no text, no numbers, no frame borders.\nStyle exactly like the reference images: soft stylized painterly, slightly cartoony like Ori and Trine, rounded readable shapes, rich but clean detail, soft bloom on fire and glows, cold key light from the upper left."
+ },
+ {
+  "type": "image",
+  "out": "art/enemies/shade_ref.png",
+  "refs": [
+   "concepts/approved/style_main.png"
+  ],
+  "prompt": "Game enemy reference: the FLYING SHADE — a small bat-like shadow creature of dark violet smoke with tattered wings, two glowing ember-orange eyes and a little flame wisp on its head, like the flying creature in image 1. Strictly side view, facing LEFT (towards the hero who comes from the left). Full body, wings spread, about 40% of the image height, centred. Background: perfectly flat pure magenta #FF00FF everywhere, no floor, no shadow, no ground line, no text, no numbers, no frame borders. Style exactly like the reference images: soft stylized painterly, slightly cartoony like Ori and Trine, rounded readable shapes, rich but clean detail, soft bloom on fire and glows, cold key light from the upper left."
+ },
+ {
+  "type": "image",
+  "out": "art/enemies/shade_sheet.png",
+  "refs": [
+   "art/enemies/shade_ref.png",
+   "concepts/approved/style_main.png"
+  ],
+  "prompt": "A high-quality 2D game animation sprite sheet. EXACTLY the FLYING SHADE from image 1, Strictly side view, facing LEFT (towards the hero who comes from the left). Top row (6 frames): hovering flap cycle, wings up and down, smoke trailing. Bottom row (6 frames): ATTACK — 1 and 2 WIND-UP: it pulls up and back, wings raised high, eyes flare (clear warning), 3 and 4 DIVE forward and down with claws out, a smoke smear behind, 5 and 6 RECOVERY: tumbling, wings folded, dazed (the open window).\nLayout: a grid of exactly 12 frames: 2 rows of 6 frames, read left to right, top row first, in time order; equal cells; the whole figure visible in every frame, same size in every frame; in each row all feet (or the lowest point) on the same baseline; wide empty magenta gaps between frames and rows.\nBackground: perfectly flat pure magenta #FF00FF everywhere, no floor, no shadow, no ground line, no text, no numbers, no frame borders.\nStyle exactly like the reference images: soft stylized painterly, slightly cartoony like Ori and Trine, rounded readable shapes, rich but clean detail, soft bloom on fire and glows, cold key light from the upper left."
+ },
+ {
+  "type": "image",
+  "out": "art/enemies/guard_ref.png",
+  "refs": [
+   "art/concepts/tone/temple_dark.png",
+   "concepts/approved/style_main.png"
+  ],
+  "prompt": "Game enemy reference: the ARMORED ECLIPSE SENTINEL — a stocky knight of dark violet armor with a big round shield bearing a black eclipse sign held in FRONT, a short heavy mace, glowing ember-orange eyes in the helmet slit, a violet plume, like the armored enemy in image 1. Strictly side view, facing LEFT (towards the hero who comes from the left). Full body, about 50% of the image height, centred. Its back is unarmored and has a glowing violet crack (the weak spot). Background: perfectly flat pure magenta #FF00FF everywhere, no floor, no shadow, no ground line, no text, no numbers, no frame borders. Style exactly like the reference images: soft stylized painterly, slightly cartoony like Ori and Trine, rounded readable shapes, rich but clean detail, soft bloom on fire and glows, cold key light from the upper left."
+ },
+ {
+  "type": "image",
+  "out": "art/enemies/guard_sheet.png",
+  "refs": [
+   "art/enemies/guard_ref.png",
+   "art/concepts/tone/temple_dark.png"
+  ],
+  "prompt": "A high-quality 2D game animation sprite sheet. EXACTLY the ARMORED ECLIPSE SENTINEL from image 1, Strictly side view, facing LEFT (towards the hero who comes from the left). shield always in front. Top row (6 frames): heavy walk cycle, shield forward. Bottom row (6 frames): ATTACK — 1 and 2 WIND-UP: raises the mace high behind the shield, eyes flare, a violet glow gathers on the mace (clear warning), 3 SLAM down in front, 4 impact with violet sparks, 5 and 6 RECOVERY: stuck bent forward, mace in the ground, back exposed (the open window).\nLayout: a grid of exactly 12 frames: 2 rows of 6 frames, read left to right, top row first, in time order; equal cells; the whole figure visible in every frame, same size in every frame; in each row all feet (or the lowest point) on the same baseline; wide empty magenta gaps between frames and rows.\nBackground: perfectly flat pure magenta #FF00FF everywhere, no floor, no shadow, no ground line, no text, no numbers, no frame borders.\nStyle exactly like the reference images: soft stylized painterly, slightly cartoony like Ori and Trine, rounded readable shapes, rich but clean detail, soft bloom on fire and glows, cold key light from the upper left."
+ },
+ {
+  "type": "image",
+  "out": "art/props/mechanisms_raw.png",
+  "refs": [
+   "concepts/approved/style_main.png",
+   "art/halls/r1/ash_p0_aligned.png"
+  ],
+  "prompt": "A sprite sheet of 4 separate game objects for our 2D side-view platformer, in one row, well separated by wide empty gaps, strictly side view. 1. an ASH BRIDGE segment: a long flat bridge of packed grey ash and charred planks, crumbling at the edges, soft ash cap on top (wide, thin); 2. a STONE LIFT: a thick rounded stone slab with iron rims and two short chain stubs on top; 3. an IRON GRATE: a short wide dark-iron floor grate with round bolts; 4. a HANGING BRAZIER: a round iron fire basket on a short chain, full of glowing coals (no flame, the game adds it). Background: perfectly flat pure magenta #FF00FF everywhere, no floor, no shadow, no ground line, no text, no numbers, no frame borders. Style exactly like the reference images: soft stylized painterly, slightly cartoony like Ori and Trine, rounded readable shapes, rich but clean detail, soft bloom on fire and glows, cold key light from the upper left."
+ },
+ {
+  "type": "image",
+  "out": "art/props/temple_props.png",
+  "refs": [
+   "art/concepts/tone/temple_dark.png",
+   "art/halls/r1/ash_p0_aligned.png"
+  ],
+  "prompt": "A sprite sheet of 5 separate game props for our 2D side-view metroidvania, zone 'Temple of the Eclipse', ash state, in one row, well separated by wide empty magenta gaps, all standing on the same invisible ground line near the bottom, strictly side view: 1. a broken statue of a kneeling guard (small, waist high), 2. a tall dark-violet urn with an eclipse sign, 3. a standing iron brazier on three legs, extinguished, cold ash inside, 4. a low pile of rounded violet stone blocks with ash caps, 5. a cluster of cold pale-violet crystals. Background: perfectly flat pure magenta #FF00FF everywhere, no floor, no shadow, no ground line, no text, no numbers, no frame borders. Style exactly like the reference images: soft stylized painterly, slightly cartoony like Ori and Trine, rounded readable shapes, rich but clean detail, soft bloom on fire and glows, cold key light from the upper left."
+ },
+ {
+  "type": "image",
+  "out": "art/props/temple_props_reborn.png",
+  "refs": [
+   "art/props/temple_props.png",
+   "concepts/approved/style_rebirth_wave.png"
+  ],
+  "prompt": "Image 1 is a sprite sheet of 5 game props on flat magenta #FF00FF (ash state). Image 2 only shows the colour mood of the reborn world. Pixel-aligned edit of image 1: every prop stays on the same pixels with the same silhouette; the background stays flat pure #FF00FF. Change only the state, ash to rebirth: remove all ash; stone becomes warm rose-sandy with soft violet shadows; bright moss with small yellow and white flowers and ivy on the statue, urn, stones and crystals' rock; the brazier stays dark iron (its fire is added by the game). Same painted manner. No text."
+ },
+ {
+  "type": "image",
+  "out": "art/boss/morn_ref.png",
+  "refs": [
+   "art/concepts/tone/temple_dark.png",
+   "art/hero/kair_ref_v2.png"
+  ],
+  "prompt": "Game BOSS reference: MORN, the Guardian of the Eclipse, former captain of the Sun Guard — a tall, broad armored knight (about 2.2 times taller than the hero in image 2) in heavy dark-violet and black armor with tarnished gold sun ornaments half covered by black eclipse discs, a tattered long grey cloak, a cold violet-white glow in the helmet's eye slit, a huge greatsword made of black eclipse stone with a pale violet corona glowing along its edge, an eclipse disc floating behind his back like a dark halo. Tired, sad, heavy posture. Strictly side view, facing LEFT (towards the hero who comes from the left). Full body, about 70% of the image height, centred, standing with the sword planted in front. Background: perfectly flat pure magenta #FF00FF everywhere, no floor, no shadow, no ground line, no text, no numbers, no frame borders. Style exactly like the reference images: soft stylized painterly, slightly cartoony like Ori and Trine, rounded readable shapes, rich but clean detail, soft bloom on fire and glows, cold key light from the upper left."
+ },
+ {
+  "type": "image",
+  "out": "art/boss/morn_idle_walk.png",
+  "refs": [
+   "art/boss/morn_ref.png",
+   "art/concepts/tone/temple_dark.png"
+  ],
+  "prompt": "A high-quality 2D game animation sprite sheet. EXACTLY the boss MORN from image 1, Strictly side view, facing LEFT (towards the hero who comes from the left). Top row (4 frames): heavy idle loop, slow breathing, cloak swaying, the halo disc pulsing. Bottom row (4 frames): slow heavy walk cycle forward, sword dragged low.\nLayout: a grid of exactly 8 frames: 2 rows of 4 frames, read left to right, top row first, in time order; equal cells; the whole figure visible in every frame, same size in every frame; in each row all feet (or the lowest point) on the same baseline; wide empty magenta gaps between frames and rows.\nBackground: perfectly flat pure magenta #FF00FF everywhere, no floor, no shadow, no ground line, no text, no numbers, no frame borders.\nStyle exactly like the reference images: soft stylized painterly, slightly cartoony like Ori and Trine, rounded readable shapes, rich but clean detail, soft bloom on fire and glows, cold key light from the upper left."
+ },
+ {
+  "type": "image",
+  "out": "art/boss/morn_attacks.png",
+  "refs": [
+   "art/boss/morn_ref.png",
+   "art/concepts/tone/temple_dark.png"
+  ],
+  "prompt": "A high-quality 2D game animation sprite sheet. EXACTLY the boss MORN from image 1, Strictly side view, facing LEFT (towards the hero who comes from the left). Top row (4 frames): ATTACK 'eclipse sweep': 1 WIND-UP — drags the greatsword far back low, violet glow gathers (clear warning), 2 hold, 3 a huge horizontal sweep with a violet smear, 4 RECOVERY — overextended, sword stuck forward (open window). Bottom row (4 frames): ATTACK 'leap slam': 1 WIND-UP — crouches, sword raised over the head, 2 leaps up high, 3 smashes down with a shockwave of violet light, 4 RECOVERY — kneeling, sword in the ground (open window).\nLayout: a grid of exactly 8 frames: 2 rows of 4 frames, read left to right, top row first, in time order; equal cells; the whole figure visible in every frame, same size in every frame; in each row all feet (or the lowest point) on the same baseline; wide empty magenta gaps between frames and rows.\nBackground: perfectly flat pure magenta #FF00FF everywhere, no floor, no shadow, no ground line, no text, no numbers, no frame borders.\nStyle exactly like the reference images: soft stylized painterly, slightly cartoony like Ori and Trine, rounded readable shapes, rich but clean detail, soft bloom on fire and glows, cold key light from the upper left."
+ },
+ {
+  "type": "image",
+  "out": "art/boss/morn_special.png",
+  "refs": [
+   "art/boss/morn_ref.png",
+   "art/concepts/tone/temple_dark.png"
+  ],
+  "prompt": "A high-quality 2D game animation sprite sheet. EXACTLY the boss MORN from image 1, Strictly side view, facing LEFT (towards the hero who comes from the left). Top row (4 frames): ATTACK 'dark halo': 1 raises his free hand, the halo disc behind him grows, 2 and 3 he throws dark eclipse orbs forward from the disc, 4 recovery. Bottom row (4 frames): 1 HURT recoil, 2 PHASE CHANGE: kneels and the black armor cracks with violet light, 3 rises in phase 2 — the halo disc is now on fire with cold violet flames, 4 DEATH: collapsing to his knees, the eclipse halo shattering, a warm sunbeam falling on him.\nLayout: a grid of exactly 8 frames: 2 rows of 4 frames, read left to right, top row first, in time order; equal cells; the whole figure visible in every frame, same size in every frame; in each row all feet (or the lowest point) on the same baseline; wide empty magenta gaps between frames and rows.\nBackground: perfectly flat pure magenta #FF00FF everywhere, no floor, no shadow, no ground line, no text, no numbers, no frame borders.\nStyle exactly like the reference images: soft stylized painterly, slightly cartoony like Ori and Trine, rounded readable shapes, rich but clean detail, soft bloom on fire and glows, cold key light from the upper left."
+ },
+ {
+  "type": "image",
+  "out": "art/npc/chirik_sheet.png",
+  "refs": [
+   "concepts/approved/style_main.png",
+   "art/hero/kair_ref_v2.png"
+  ],
+  "prompt": "A high-quality 2D game animation sprite sheet. CHIRIK, the hero's guide: a tiny round ash-grey sparrow-like bird with a faint ember glowing in its chest, big curious eyes, fluffy ash feathers, about one third of the hero's height. Strictly side view facing RIGHT. Top row (6 frames): hovering flap loop. Bottom row (6 frames): perched hop and head tilt, chirping.\nLayout: a grid of exactly 12 frames: 2 rows of 6 frames, read left to right, top row first, in time order; equal cells; the whole figure visible in every frame, same size in every frame; in each row all feet (or the lowest point) on the same baseline; wide empty magenta gaps between frames and rows.\nBackground: perfectly flat pure magenta #FF00FF everywhere, no floor, no shadow, no ground line, no text, no numbers, no frame borders.\nStyle exactly like the reference images: soft stylized painterly, slightly cartoony like Ori and Trine, rounded readable shapes, rich but clean detail, soft bloom on fire and glows, cold key light from the upper left."
+ },
+ {
+  "type": "image",
+  "out": "art/cutscenes/cs01_1.png",
+  "refs": [
+   "concepts/approved/style_main.png",
+   "art/concepts/tone/tone_deep.png"
+  ],
+  "prompt": "Cinematic key frame, ultra-wide 21:9, for the intro of our game: the SUN of this world is a huge radiant golden PHOENIX BIRD with wings spread over a fairy-tale city of sun temples; a black disc — the Great Eclipse — is sliding over it, swallowing its light, the sky turning violet. Soft stylized painterly, slightly cartoony like Ori and Trine, epic but gentle. No text."
+ },
+ {
+  "type": "image",
+  "out": "art/cutscenes/cs01_2.png",
+  "refs": [
+   "art/cutscenes/cs01_1.png",
+   "art/concepts/tone/tone_deep.png"
+  ],
+  "prompt": "Cinematic key frame, ultra-wide 21:9: the same world after the Eclipse — everything frozen in cold blue-grey ash, petrified trees, ash falling like snow over ruined sun temples, the black eclipse disc in the sky with a thin cold corona. Deep cold tone, no warm colour. Soft stylized painterly like Ori and Trine. No text."
+ },
+ {
+  "type": "image",
+  "out": "art/cutscenes/cs01_3.png",
+  "refs": [
+   "art/hero/kair_ref_v2.png",
+   "art/cutscenes/cs01_2.png"
+  ],
+  "prompt": "Cinematic key frame, ultra-wide 21:9: inside a dark ash-covered ruin, a small mound of grey ash in front of an extinguished stone sun altar begins to glow orange from within; a few embers rise. The only warm light in the frame. Soft stylized painterly like Ori and Trine. No text."
+ },
+ {
+  "type": "image",
+  "out": "art/cutscenes/cs01_4.png",
+  "refs": [
+   "art/hero/kair_ref_v2.png",
+   "art/cutscenes/cs01_3.png"
+  ],
+  "prompt": "Cinematic key frame, ultra-wide 21:9: the hero Kair (exactly the character and the Fire Reaper weapon of image 1) rises out of the burning ash mound, fire wings spreading wide, mane igniting, eyes opening, embers swirling, in the dark cold ruin. Heroic, warm fire vs cold indigo. Soft stylized painterly like Ori and Trine. No text."
+ },
+ {
+  "type": "image",
+  "out": "art/cutscenes/cs02_1.png",
+  "refs": [
+   "art/boss/morn_ref.png",
+   "art/concepts/tone/temple_dark.png"
+  ],
+  "prompt": "Cinematic key frame, ultra-wide 21:9: in the dark eclipse sanctum, the giant knight Morn (exactly the boss of image 1) sits motionless on steps before a huge black eclipse disc, his greatsword across his knees; far at the entrance a tiny warm flame light appears. Cold violet, sad and epic. Soft stylized painterly like Ori and Trine. No text."
+ },
+ {
+  "type": "image",
+  "out": "art/cutscenes/cs02_2.png",
+  "refs": [
+   "art/boss/morn_ref.png",
+   "art/hero/kair_ref_v2.png"
+  ],
+  "prompt": "Cinematic key frame, ultra-wide 21:9: close-up — Morn (image 1) raises his helmeted head, his cold violet eye slit glowing, looking at the small fiery hero Kair (image 2) standing at the far left with his Fire Reaper; tension; the eclipse halo behind Morn ignites with cold violet flame. Soft stylized painterly like Ori and Trine. No text."
+ },
+ {
+  "type": "image",
+  "out": "art/cutscenes/cs03_1.png",
+  "refs": [
+   "art/boss/morn_ref.png",
+   "art/hero/kair_ref_v2.png"
+  ],
+  "prompt": "Cinematic key frame, ultra-wide 21:9: the defeated Morn (image 1) kneels, his eclipse halo shattered into floating black shards; a first warm golden sunbeam breaks through a crack in the great eclipse disc above and falls on him and on Kair (image 2) who lowers his Fire Reaper. Bittersweet, warm light entering the cold sanctum. Soft stylized painterly like Ori and Trine. No text."
+ },
+ {
+  "type": "image",
+  "out": "art/cutscenes/cs03_2.png",
+  "refs": [
+   "art/cutscenes/cs03_1.png",
+   "art/hero/kair_ref_v2.png"
+  ],
+  "prompt": "Cinematic key frame, ultra-wide 21:9: in the sunbeam, a small glowing golden EGG of the Sun-phoenix rests in the broken eclipse disc; tiny Kair stands before it, flowers and moss spreading from the light across the ash floor. Hopeful ending. Soft stylized painterly like Ori and Trine. No text."
+ },
+ {
+  "type": "image",
+  "out": "art/title/title_bg.png",
+  "refs": [
+   "concepts/approved/style_main.png",
+   "art/hero/kair_ref_v2.png"
+  ],
+  "prompt": "Title screen painting, 16:9, for our game 'Ashborn': the small fiery hero Kair with his Fire Reaper (image 2) stands at the edge of a vast ash abyss on the right third of the frame, looking at a ruined temple city under the black eclipse in a deep cold indigo-violet world, ash falling; his fire is the only warm light; the left half and the upper middle are calm dark open space for the logo and the menu. Soft stylized painterly like Ori and Trine. No text, no logo."
+ }
+]

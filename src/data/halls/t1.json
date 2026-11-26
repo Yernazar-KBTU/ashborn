@@ -1,0 +1,244 @@
+{
+ "id": "t1",
+ "name": "Врата Храма",
+ "zone": "temple",
+ "zoneName": "Храм Затмения",
+ "width": 5760,
+ "height": 1080,
+ "farParallax": 0.3,
+ "far": "templeA",
+ "air": "#1a0f3a",
+ "spawn": {
+  "x": 160,
+  "y": 800
+ },
+ "parts": [
+  [
+   0,
+   1920
+  ],
+  [
+   1920,
+   3840
+  ],
+  [
+   3840,
+   5760
+  ]
+ ],
+ "next": "t2",
+ "solids": [
+  {
+   "id": "F1",
+   "kind": "floor",
+   "x": 0,
+   "y": 800,
+   "w": 1800,
+   "h": 280,
+   "baked": true,
+   "hold": "thick masonry of big separate stones that continues down to the bottom edge"
+  },
+  {
+   "id": "L1",
+   "kind": "ledge",
+   "x": 1150,
+   "y": 560,
+   "w": 330,
+   "h": 95,
+   "baked": true,
+   "oneWay": true,
+   "hold": "one thick stone pillar under its middle, standing on the floor"
+  },
+  {
+   "id": "F2",
+   "kind": "floor",
+   "x": 2050,
+   "y": 800,
+   "w": 1730,
+   "h": 280,
+   "baked": true,
+   "hold": "thick masonry of big separate stones that continues down to the bottom edge",
+   "brokenRight": true
+  },
+  {
+   "id": "L2",
+   "kind": "ledge",
+   "x": 3250,
+   "y": 540,
+   "w": 330,
+   "h": 95,
+   "baked": true,
+   "oneWay": true,
+   "hold": "one thick stone pillar under its middle, standing on the floor"
+  },
+  {
+   "id": "F3",
+   "kind": "floor",
+   "x": 4000,
+   "y": 800,
+   "w": 1760,
+   "h": 280,
+   "baked": true,
+   "hold": "thick masonry of big separate stones that continues down to the bottom edge",
+   "brokenLeft": true
+  },
+  {
+   "id": "L3",
+   "kind": "ledge",
+   "x": 4700,
+   "y": 560,
+   "w": 340,
+   "h": 95,
+   "baked": true,
+   "oneWay": true,
+   "hold": "one thick stone pillar under its middle, standing on the floor"
+  }
+ ],
+ "supports": [
+  {
+   "for": "L1",
+   "kind": "pillar",
+   "x": 1260,
+   "y": 655,
+   "w": 110,
+   "h": 145
+  },
+  {
+   "for": "L2",
+   "kind": "pillar",
+   "x": 3360,
+   "y": 635,
+   "w": 110,
+   "h": 165
+  },
+  {
+   "for": "L3",
+   "kind": "pillar",
+   "x": 4815,
+   "y": 655,
+   "w": 110,
+   "h": 145
+  }
+ ],
+ "rings": [
+  {
+   "x": 1930,
+   "y": 420
+  },
+  {
+   "x": 3920,
+   "y": 430
+  }
+ ],
+ "live": [
+  {
+   "type": "altar",
+   "id": "A3b",
+   "x": 3620,
+   "y": 800
+  },
+  {
+   "type": "jet",
+   "id": "j1",
+   "x": 800,
+   "y": 800,
+   "period": 2.8
+  },
+  {
+   "type": "jet",
+   "id": "j2",
+   "x": 2600,
+   "y": 800,
+   "period": 2.8,
+   "phase": 1.4
+  },
+  {
+   "type": "shade",
+   "id": "e1",
+   "x": 1500,
+   "y": 480
+  },
+  {
+   "type": "shade",
+   "id": "e2",
+   "x": 2400,
+   "y": 500
+  },
+  {
+   "type": "guard",
+   "id": "e3",
+   "x": 3000,
+   "y": 800
+  },
+  {
+   "type": "secret",
+   "id": "s5",
+   "x": 3410,
+   "y": 470
+  },
+  {
+   "type": "guard",
+   "id": "e4",
+   "x": 4500,
+   "y": 800
+  },
+  {
+   "type": "shade",
+   "id": "e5",
+   "x": 5000,
+   "y": 480
+  },
+  {
+   "type": "jet",
+   "id": "j3",
+   "x": 5300,
+   "y": 800,
+   "period": 2.4
+  },
+  {
+   "type": "shade",
+   "id": "e6",
+   "x": 5500,
+   "y": 500
+  },
+  {
+   "type": "exit",
+   "to": "t2",
+   "side": "right"
+  }
+ ],
+ "pits": [
+  [
+   1800,
+   2050
+  ],
+  [
+   3780,
+   4000
+  ]
+ ],
+ "midParallax": 0.6,
+ "fgParallax": 1.3,
+ "fg": [
+  {
+   "name": "fgA",
+   "corner": "left",
+   "scale": 0.7
+  },
+  {
+   "name": "fgC",
+   "corner": "right",
+   "scale": 0.68
+  }
+ ],
+ "props": [
+  {
+   "name": "statueT",
+   "x": 366,
+   "y": 802,
+   "scale": 0.8,
+   "decor": true
+  }
+ ],
+ "mid": []
+}
