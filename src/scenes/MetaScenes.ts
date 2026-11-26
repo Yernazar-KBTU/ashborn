@@ -81,7 +81,9 @@ export class CutsceneScene extends Phaser.Scene {
   private i = 0; private hold = 0; private done = false;
   private hint!: Phaser.GameObjects.Text; private sub!: Phaser.GameObjects.Text; private name!: Phaser.GameObjects.Text;
   constructor() { super('cutscene'); }
-  init(d: { id: string; next: string; hall?: string }) { this.d = d; this.i = 0; this.hold = 0; this.done = false; }
+  init(d: { id?: string; next?: string; hall?: string }) {
+    const q = new URLSearchParams(location.search);
+    this.d = { id: d?.id ?? q.get('id') ?? 'CS01', next: d?.next ?? 'title', hall: d?.hall }; this.i = 0; this.hold = 0; this.done = false; }
   preload() {
     const cs = (cutscenes as Record<string, { plans: { img: string }[] }>)[this.d.id];
     for (const p of cs.plans) if (HAVE.has(`assets/cutscenes/${p.img}.webp`)) this.load.image(p.img, `assets/cutscenes/${p.img}.webp`);

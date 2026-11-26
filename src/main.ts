@@ -47,5 +47,4 @@ new Phaser.Game({
   render: { preserveDrawingBuffer: true },
   input: { gamepad: true },
   scene: list,
-  callbacks: { postBoot: (g) => { if (SCENE === 'cutscene') g.scene.start('cutscene', { id: q.get('id') ?? 'CS01', next: 'title' }); } },
 });
