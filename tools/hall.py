@@ -239,7 +239,10 @@ def cmd_stitch(hp, state):
     h = load_hall(hp)
     full = Image.new("RGBA", (h["width"], h["height"]), (0, 0, 0, 0))
     for i, (a, b) in enumerate(h["parts"]):
-        full.alpha_composite(Image.open(art_dir(h) / f"{state}_p{i}_cut.png").convert("RGBA"), (a, 0))
+        f = art_dir(h) / f"{state}_p{i}_cut.png"
+        if not f.exists():  # часть ещё не нарисована — склеиваем то, что есть
+            full = full.crop((0, 0, a, h["height"])); break
+        full.alpha_composite(Image.open(f).convert("RGBA"), (a, 0))
     full.save(pub_dir(h) / f"{state}.webp", quality=90, method=6)
     full.save(art_dir(h) / f"{state}_full.png")
     print(f"stitch: public/assets/halls/{h['id']}/{state}.webp")

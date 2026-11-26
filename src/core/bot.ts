@@ -47,10 +47,14 @@ export class BotInput extends Input {
       const dx = e.x - m.x;
       if (dx > -60 && dx < 230 && Math.abs(e.y - m.y) < 220) {
         if (e.kind === 'guard' && e.face < 0 && dx > 60 && dx < 180 && m.onGround) { this.press.add('jump'); this.want.add('jump'); }
-        else { this.want.delete('right'); if (dx < 0) this.want.add('right'); this.press.add('attack'); }
+        else { this.want.delete('right'); if (dx < 0) this.want.add('right'); this.press.add('attack'); if (e.y < m.y - 120 && m.onGround) { this.press.add('jump'); this.want.add('jump'); } }
       }
     }
-    for (const a of v.altars) if (!a.lit && Math.abs(a.x - m.x) < 160 && Math.abs(a.y - m.y) < 200) { this.want.delete('right'); this.press.add('attack'); }
+    for (const a of v.altars) if (!a.lit && Math.abs(a.x - m.x) < 260 && Math.abs(a.y - m.y) < 200) {
+      // встать перед алтарём лицом к нему и ударить
+      this.want.delete('right');
+      if (a.x - m.x < 90) this.want.add('left'); else if (m.face < 0) this.want.add('right'); else this.press.add('attack');
+    }
     if (this.hp <= 1 && this.heat >= 33) this.press.add('heal');
     if (v.boss) {
       // «охотник»: держит дистанцию на замахе, бьёт в окно, разогревается вихрем

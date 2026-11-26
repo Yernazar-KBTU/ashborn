@@ -48,7 +48,7 @@ export class GameScene extends Phaser.Scene {
   private rings: Ring[] = [];
   private altars: { l: Live; lit: boolean; fire?: Phaser.GameObjects.Particles.ParticleEmitter; light?: Phaser.GameObjects.Light }[] = [];
   private wave?: { x: number; y: number; r: number };
-  private waveMask!: Phaser.GameObjects.Graphics; private waveRing!: Phaser.GameObjects.Graphics;
+  private waveRing!: Phaser.GameObjects.Graphics;
   private ashL: Phaser.GameObjects.GameObject[] = []; private rebL: (Phaser.GameObjects.Image | Phaser.GameObjects.Container)[] = [];
   private reborn = false;
   private fx!: Phaser.GameObjects.Graphics;
@@ -64,13 +64,16 @@ export class GameScene extends Phaser.Scene {
 
   constructor() { super('game'); }
 
-  init(d: { hall?: string; from?: string }) {
+  private rebornHere = false;
+  init(d: { hall?: string; from?: string; rebirth?: boolean }) {
+    this.rebornHere = !!d.rebirth;
     const R = run();
     this.h = HALLS[d.hall ?? R.hall] ?? HALLS.r1;
     R.hall = this.h.id; this.from = d.from ?? 'left';
     this.reborn = this.h.live.some((l) => l.type === 'altar' && R.lit.includes(l.id!));
     this.enemies = []; this.mechs = []; this.altars = []; this.wings = []; this.act = undefined; this.wave = undefined;
     this.boss = undefined; this.leaving = false; this.dead = 0; this.freeze = 0; this.acc = 0;
+    this.npc = undefined; this.bossSpr = undefined; this.bossG = undefined; this.rings = []; this.queue = []; this.speaking = false; this.pauseEl?.remove(); this.paused = false;
     this.embers.v = R.embers;
   }
 
@@ -107,7 +110,8 @@ export class GameScene extends Phaser.Scene {
     this.prev = { x: sp.x, y: sp.y };
     this.kair = new KairView(this, 10);
     this.heroLight = this.lights.addLight(0, 0, 460, 0xff9a40, 1.4);
-    if (this.from === 'altar') { this.startAct('rebirth', 0.85); audio.sfx('rebirth'); }
+    this.entry = { x: sp.x, y: sp.y };
+    if (this.from === 'altar' || this.rebornHere) { this.startAct('rebirth', 0.85); audio.sfx('rebirth'); }
     this.fx = this.add.graphics().setDepth(20).setBlendMode(Phaser.BlendModes.ADD);
     this.buildHud();
     cam.scrollX = Phaser.Math.Clamp(sp.x - 700, 0, h.width - 1920);
@@ -122,6 +126,7 @@ export class GameScene extends Phaser.Scene {
       snap: (x: number) => { this.m.x = this.prev.x = x; this.m.y = this.prev.y = this.floorAt(x); this.m.vy = 0; cam.scrollX = Phaser.Math.Clamp(x - 740, 0, h.width - 1920); },
       lightAltar: () => { const a = this.altars.find((x) => !x.lit); if (a) this.lightAltar(a); },
       mover: this.m,
+      layers: () => ({ reborn: this.reborn, narrow: this.rebornNarrow, ash: this.ashL.map((x) => (x as Phaser.GameObjects.Image).visible), reb: this.rebL.map((x) => x.visible), keys: this.rebL.map((x) => (x as Phaser.GameObjects.Image).texture?.key ?? 'cont') }),
     } as never;
   }
 
@@ -158,9 +163,25 @@ export class GameScene extends Phaser.Scene {
     }
     this.ashL = [farA, midA, hallA].filter(Boolean) as Phaser.GameObjects.GameObject[];
     this.rebL = [farR, midR, hallR].filter(Boolean) as (Phaser.GameObjects.Image | Phaser.GameObjects.Container)[];
-    this.waveMask = this.make.graphics({}, false);
-    if (this.reborn) for (const a of this.ashL) (a as Phaser.GameObjects.Image).setVisible(false);
-    else for (const l of this.rebL) { l.enableFilters(); l.filters!.external.addMask(this.waveMask, false, this.cameras.main); l.setVisible(false); } // включаются только с волной
+    const rw = this.textures.exists(`${id}_reborn`) ? this.textures.get(`${id}_reborn`).getSourceImage().width : 0;
+    this.rebornNarrow = rw < painted; // ожившая картина ещё не дорисована до конца — пепел остаётся под ней
+    const MS = 4;
+    this.thawTex = this.textures.exists(`thaw_${id}`) ? (this.textures.get(`thaw_${id}`) as Phaser.Textures.DynamicTexture) : this.textures.addDynamicTexture(`thaw_${id}`, Math.ceil(h.width / MS), Math.ceil(h.height / MS))!;
+    this.thawTex.clear().render();
+    this.thawImg = new Phaser.GameObjects.Image(this, 0, 0, `thaw_${id}`).setOrigin(0).setScale(MS);
+    if (this.reborn) {
+      for (const a of this.ashL) if (!(a === hallA && this.rebornNarrow)) (a as Phaser.GameObjects.Image).setVisible(false);
+    } else {
+      // даль и средний план оживают полосой за лучом, игровой план — по объектам (своя маска)
+      for (const l of this.rebL) { l.enableFilters(); l.filters!.external.addMask(this.thawImg, false, this.cameras.main); l.setVisible(false); }
+    }
+    // объекты зала для поочерёдного оживления: опоры, колонны, цепи, предметы
+    this.reviveObjs = [];
+    for (const so of h.solids) this.reviveObjs.push({ x: so.x - 20, y: so.y - 70, w: so.w + 40, h: so.kind === 'floor' ? h.height - so.y + 70 : so.h + 110, done: false });
+    for (const sp of (h as unknown as { supports?: { kind: string; x: number; y: number; w?: number; h: number }[] }).supports ?? [])
+      this.reviveObjs.push(sp.kind === 'pillar' ? { x: sp.x - 20, y: sp.y - 10, w: (sp.w ?? 110) + 40, h: sp.h + 30, done: false } : { x: sp.x - 26, y: 0, w: 52, h: sp.h + 20, done: false });
+    for (const pr of h.props ?? []) this.reviveObjs.push({ x: pr.x - 170, y: pr.y - 380, w: 340, h: 400, done: false });
+    this.reviveObjs.sort((a, b) => a.x - b.x);
     this.waveRing = this.add.graphics().setDepth(6).setBlendMode(Phaser.BlendModes.ADD);
     this.bridgesG = this.add.graphics().setDepth(4);
     for (const f of h.fg ?? []) {
@@ -277,6 +298,7 @@ export class GameScene extends Phaser.Scene {
       if (ev === 'dash') audio.sfx('dash');
       if (ev === 'hook') audio.sfx('chain');
     }
+    if (this.noHero) { b.x = this.prev.x; b.y = this.prev.y; b.vy = 0; } // съёмка без героя: стоит на месте
     if (a?.kind === 'downstrike') b.vy = Math.max(b.vy, a.t > 0.12 ? 1500 : 0);
     tickEmbers(this.embers, dt, b.onGround && Math.abs(b.vx) > 1, a?.kind === 'whirl');
     R.embers = this.embers.v;
@@ -375,6 +397,13 @@ export class GameScene extends Phaser.Scene {
   private dashHit?: Set<string>;
   private hurtCount = 0;
   private noHero = false;
+  private rebornNarrow = false;
+  private thawTex!: Phaser.Textures.DynamicTexture;
+  private thawImg!: Phaser.GameObjects.Image;
+  private thawR = 0;
+  private reviveObjs: { x: number; y: number; w: number; h: number; done: boolean; t0?: number }[] = [];
+  private beams: Phaser.GameObjects.Image[] = [];
+  entry = { x: 0, y: 0 }; // точка входа в зал (для отладки и бота)
 
   private enemiesStep(dt: number) {
     const b = this.m;
@@ -400,10 +429,11 @@ export class GameScene extends Phaser.Scene {
   }
   private rebirth() {
     const R = run(); R.hp = C.hero.hp; this.embers.v = Math.min(this.embers.v, 40);
-    const al = R.altar ?? { hall: 'r1', x: HALLS.r1.spawn.x + 90, y: HALLS.r1.spawn.y };
     this.bark('rebirth:first');
     this.leaving = true; saveRun(R);
-    this.scene.restart({ hall: al.hall, from: 'altar' });
+    // возврат не дальше начала зала: к алтарю, если он зажжён в этом зале, иначе ко входу в этот зал
+    if (R.altar && R.altar.hall === this.h.id) this.scene.restart({ hall: this.h.id, from: 'altar' });
+    else this.scene.restart({ hall: this.h.id, from: this.from === 'altar' ? 'left' : this.from, rebirth: true });
   }
 
   // ---------------------------------------------------------------- алтари и волна возрождения (фишка №1)
@@ -413,7 +443,7 @@ export class GameScene extends Phaser.Scene {
     R.altar = { hall: this.h.id, x: a.l.x, y: a.l.y };
     a.fire!.start(); a.light = this.lights.addLight(a.l.x, a.l.y - 200, 700, 0xffb050, 1.3);
     this.cameras.main.flash(180, 255, 200, 140); this.cameras.main.shake(250, 0.004); audio.sfx('altar');
-    if (!this.reborn) { this.wave = { x: a.l.x, y: a.l.y - 60, r: 0 }; for (const l of this.rebL) l.setVisible(true); }
+    if (!this.reborn) { this.wave = { x: a.l.x, y: a.l.y - 60, r: 0 }; this.thawR = 0; this.thawTex.clear().render(); for (const l of this.rebL) l.setVisible(true); }
     if (a.l.ability === 'double' && !R.abilities.includes('double')) {
       R.abilities.push('double'); this.m.canDouble = true; audio.sfx('ability');
       this.time.delayedCall(900, () => this.toast('Огненные крылья: двойной прыжок'));
@@ -423,12 +453,15 @@ export class GameScene extends Phaser.Scene {
 
   private waveStep(dt: number) {
     const w = this.wave; if (!w) return;
-    w.r += C.wave.speed * dt;
-    for (const { e } of this.enemies) if (e.alive && e.st !== 'stun' && Math.hypot(e.x - w.x, e.y - w.y) < w.r && Math.hypot(e.x - w.x, e.y - w.y) > w.r - 120) stunEnemy(e); // оглушает, не убивает
-    if (w.r > this.h.width * 1.25) {
+    w.r += C.wave.speed * 0.75 * dt;
+    for (const { e } of this.enemies) if (e.alive && e.st !== 'stun' && Math.abs(e.x - w.x) < w.r && Math.abs(e.x - w.x) > w.r - 140) stunEnemy(e); // оглушает, не убивает
+    this.thawStamp(w);
+    if (w.r > this.h.width + 1400) {
       this.wave = undefined; this.reborn = true;
       for (const l of this.rebL) l.filters?.external.clear();
-      for (const x of this.ashL) (x as Phaser.GameObjects.Image).setVisible(false);
+      for (const bm of this.beams) this.tweens.add({ targets: bm, alpha: 0, duration: 500, onComplete: () => bm.destroy() });
+      this.beams = [];
+      for (const x of this.ashL) if (!(x === this.ashL[this.ashL.length - 1] && this.rebornNarrow)) (x as Phaser.GameObjects.Image).setVisible(false);
       this.waveRing.clear();
     }
   }
@@ -539,7 +572,7 @@ export class GameScene extends Phaser.Scene {
   private bossDead() {
     const R = run(); R.bossDone = true; saveRun(R); audio.sfx('roar'); this.bark('boss:dead');
     this.cameras.main.flash(600, 255, 230, 180);
-    this.wave = { x: this.boss!.x, y: this.boss!.y - 100, r: 0 }; for (const l of this.rebL) l.setVisible(true);
+    this.wave = { x: this.boss!.x, y: this.boss!.y - 100, r: 0 }; this.thawR = 0; for (const l of this.rebL) l.setVisible(true);
     audio.music('ending');
   }
 
@@ -654,10 +687,15 @@ export class GameScene extends Phaser.Scene {
     this.drawBoss(t);
     // волна возрождения: маска + огненная кромка
     if (this.wave) {
-      const w = this.wave; this.waveMask.clear().fillStyle(0xffffff, 1).fillCircle(w.x, w.y, w.r);
+      const w = this.wave, L = w.x - w.r, Rr = w.x + w.r, H = this.h.height;
+      this.thawImg.setPosition(0, 0);
       const r = this.waveRing; r.clear();
-      for (let i = 0; i < 4; i++) r.lineStyle(26 - i * 6, i ? 0xffc060 : 0xff7a20, 0.55 - i * 0.1).strokeCircle(w.x, w.y, w.r + i * 6);
-      for (let i = 0; i < 48; i++) { const a = i * 0.131 + t * 0.7; r.fillStyle(0xffd27a, 0.8).fillCircle(w.x + Math.cos(a) * (w.r + Math.sin(i * 7 + t * 9) * 18), w.y + Math.sin(a) * (w.r + Math.cos(i * 5) * 18), 5); }
+      // солнечные лучи на обоих фронтах
+      for (const [i, fx] of [[0, Rr], [1, L]] as const) {
+        const bm = (this.beams[i] ??= this.add.image(0, 0, 'sunbeam').setOrigin(0.5, 0).setBlendMode(Phaser.BlendModes.ADD).setDepth(7).setScale(2.2, 1.35));
+        bm.setPosition(fx, -40).setRotation(i ? 0.22 : -0.22).setAlpha(0.85 + 0.15 * Math.sin(t * 7)).setVisible(fx > -400 && fx < this.h.width + 400);
+        for (let k = 0; k < 3; k++) r.fillStyle(0xffe9a0, 0.7).fillCircle(fx + (Math.random() - 0.5) * 120, Math.random() * H, 3 + Math.random() * 4);
+      }
     }
     for (const a of this.altars) if (a.light) a.light.setIntensity(1.25 + Math.sin(t * 11) * 0.15);
     // Чирик летит впереди
@@ -704,7 +742,49 @@ export class GameScene extends Phaser.Scene {
     const p = this.add.particles(x, y, 'flame', { speed: { min: 80, max: 300 }, lifespan: 600, scale: { start: 0.6, end: 0 }, alpha: { start: 0.8, end: 0 }, tint: col, blendMode: 'ADD', emitting: false }).setDepth(21);
     p.explode(n); this.time.delayedCall(700, () => p.destroy());
   }
+  // естественное оттаивание: мягкие пятна тепла расползаются от алтаря, сначала по верхам опор и предметам,
+  // потом заливают камень вниз и фон; край рваный и мягкий (накопительная маска, без перерисовки кадра)
+  private thawStamp(w: { x: number; r: number }) {
+    const MS = 4, T = this.thawTex, H = this.h.height, r0 = this.thawR, r1 = w.r;
+    if (r1 - r0 < 45) return; // штампуем порциями — меньше команд рисования
+    this.thawR = r1;
+    const stamp = (x: number, y: number, size: number, a = 1) => T.stamp('softdot', undefined, x / MS, y / MS, { scale: size / 32 / MS * 2, alpha: a });
+    for (const side of [1, -1]) {
+      const a0 = w.x + side * r0, a1 = w.x + side * r1;
+      const lo = Math.min(a0, a1), hi = Math.max(a0, a1);
+      // фронт: опоры и предметы оттаивают первыми (верхний край — там, где был пепел)
+      for (const o of this.reviveObjs) {
+        if (o.x + o.w < lo - 120 || o.x > hi + 120) continue;
+        const n = Math.max(2, Math.round(o.w / 90));
+        for (let k = 0; k < n; k++) stamp(o.x + Math.random() * o.w, o.y + 30 + Math.random() * 60, 90 + Math.random() * 90);
+      }
+      // за фронтом: тепло стекает вниз по кладке и заливает фон (с отставанием — естественный порядок)
+      for (const [lag, n, y0, y1, sz] of [[260, 10, 0, H, 160], [600, 8, 0, H, 260], [1100, 6, 0, H, 420]] as const) {
+        const c0 = w.x + side * Math.max(0, r0 - lag), c1 = w.x + side * Math.max(0, r1 - lag);
+        if (c0 === c1) continue;
+        for (let k = 0; k < n; k++) stamp(Math.min(c0, c1) + Math.random() * Math.abs(c1 - c0) + (Math.random() - 0.5) * 120, y0 + Math.random() * (y1 - y0), sz * (0.7 + Math.random() * 0.6));
+      }
+    }
+    // сверху по объектам тянется ещё и рост вниз: каждые 120 px фронта — пятна ниже верха
+    for (const o of this.reviveObjs) {
+      const near = o.x > w.x ? o.x - w.x : o.x + o.w < w.x ? w.x - (o.x + o.w) : 0;
+      const grow = (r1 - near) / 400; if (grow <= 0 || grow > 1.2) continue;
+      stamp(o.x + Math.random() * o.w, o.y + Math.min(o.h, grow * o.h), 120 + Math.random() * 80);
+    }
+    T.render(); // Phaser 4: команды текстуры выполняются только по render()
+  }
+
   private makeTextures() {
+    if (!this.textures.exists('sunbeam')) {
+      const cv = this.textures.createCanvas('sunbeam', 256, 1024)!; const c = cv.getContext();
+      const gx = c.createLinearGradient(0, 0, 256, 0);
+      gx.addColorStop(0, 'rgba(255,190,90,0)'); gx.addColorStop(0.35, 'rgba(255,200,110,0.35)'); gx.addColorStop(0.5, 'rgba(255,248,215,0.9)');
+      gx.addColorStop(0.65, 'rgba(255,200,110,0.35)'); gx.addColorStop(1, 'rgba(255,190,90,0)');
+      c.fillStyle = gx; c.fillRect(0, 0, 256, 1024);
+      c.globalCompositeOperation = 'destination-in';
+      const gy = c.createLinearGradient(0, 0, 0, 1024); gy.addColorStop(0, 'rgba(0,0,0,0.2)'); gy.addColorStop(0.3, 'rgba(0,0,0,1)'); gy.addColorStop(1, 'rgba(0,0,0,0.6)');
+      c.fillStyle = gy; c.fillRect(0, 0, 256, 1024); cv.refresh();
+    }
     if (!this.textures.exists('softdot')) {
       const dot = this.make.graphics({}, false);
       for (let i = 16; i > 0; i--) dot.fillStyle(0xffffff, 0.06 + (16 - i) * 0.012).fillCircle(16, 16, i);

@@ -43,9 +43,9 @@
    "id": "L1",
    "kind": "ledge",
    "x": 700,
-   "y": 560,
+   "y": 555,
    "w": 380,
-   "h": 95,
+   "h": 100,
    "baked": true,
    "oneWay": true,
    "hold": "one thick stone pillar under its middle, standing on the floor"

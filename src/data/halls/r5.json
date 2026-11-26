@@ -43,9 +43,9 @@
    "id": "F2",
    "kind": "floor",
    "x": 1400,
-   "y": 960,
+   "y": 954,
    "w": 480,
-   "h": 120,
+   "h": 126,
    "baked": true,
    "hold": "thick masonry of big separate stones that continues down to the bottom edge"
   },
