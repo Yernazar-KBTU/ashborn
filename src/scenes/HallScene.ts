@@ -19,12 +19,15 @@ export class HallScene extends Phaser.Scene {
   private waveR = -1;
   private waveMask!: Phaser.GameObjects.Graphics;
   private waveRing!: Phaser.GameObjects.Graphics;
-  private rebornLayers: Phaser.GameObjects.Image[] = [];
-  private ashLayers: Phaser.GameObjects.Image[] = [];
+  private rebornLayers: (Phaser.GameObjects.Image | Phaser.GameObjects.Container)[] = [];
+  private ashLayers: (Phaser.GameObjects.Image | Phaser.GameObjects.Container)[] = [];
+  private fireLights: { x: number; y: number }[] = [];
+  private braziers: Phaser.GameObjects.Particles.ParticleEmitter[] = [];
   private altarFire!: Phaser.GameObjects.Graphics;
   private altarFlame!: Phaser.GameObjects.Particles.ParticleEmitter;
   private altarLight?: Phaser.GameObjects.Light;
   private goal!: Phaser.GameObjects.Text;
+  private noHero = false;
 
   constructor() { super('hall'); }
 
@@ -35,6 +38,9 @@ export class HallScene extends Phaser.Scene {
       this.load.image(`${id}_far_${s}`, `assets/halls/${id}/far_${s}.webp`);
     }
     this.load.image('altar', 'assets/props/altar.webp');
+    for (const p of this.hall.props ?? []) for (const st of ['ash', 'reborn']) this.load.image(`${p.name}_${st}`, `assets/props/${p.name}_${st}.webp`);
+    for (const m of this.hall.mid ?? []) for (const st of ['ash', 'reborn']) this.load.image(`${m.name}_${st}`, `assets/landmarks/${m.name}_${st}.webp`);
+    for (const f of this.hall.fg ?? []) this.load.image(f.name, `assets/landmarks/${f.name}.webp`);
   }
 
   create() {
@@ -43,15 +49,59 @@ export class HallScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor(h.air);
     this.cameras.main.setBounds(0, 0, h.width, h.height);
     this.lights.enable().setAmbientColor(0xb4bce0);
+    // тёмные края кадра (кулисы светом): углы темнее центра, как в концептах
+    if (!this.textures.exists('vignette')) {
+      const cv = this.textures.createCanvas('vignette', 960, 540)!;
+      const ctx = cv.getContext();
+      const g = ctx.createRadialGradient(480, 250, 160, 480, 270, 620);
+      g.addColorStop(0, 'rgba(5,6,26,0)'); g.addColorStop(0.55, 'rgba(5,6,26,0.12)'); g.addColorStop(1, 'rgba(5,6,26,0.62)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 960, 540); cv.refresh();
+    }
+    this.add.image(0, 0, 'vignette').setOrigin(0).setScale(2).setScrollFactor(0).setDepth(49);
 
     const farAsh = this.add.image(0, 0, `${id}_far_ash`).setOrigin(0).setScrollFactor(h.farParallax).setLighting(true);
     const farReb = this.add.image(0, 0, `${id}_far_reborn`).setOrigin(0).setScrollFactor(h.farParallax).setLighting(true);
-    const ash = this.add.image(0, 0, `${id}_ash`).setOrigin(0).setLighting(true);
-    const reb = this.add.image(0, 0, `${id}_reborn`).setOrigin(0).setLighting(true);
-    // порядок: даль пепла, даль ожившая, пепел, оживший — ожившие слои поверх, видны только внутри маски
-    farReb.setDepth(1); farAsh.setDepth(0); ash.setDepth(2); reb.setDepth(3);
-    this.ashLayers = [farAsh, ash];
-    this.rebornLayers = [farReb, reb];
+    farReb.setDepth(1); farAsh.setDepth(0);
+    // средний план: крупные ориентиры, темнее, холоднее и мягче игрового плана
+    const mp = h.midParallax ?? 0.6;
+    const midAsh = this.add.container(0, 0).setScrollFactor(mp).setDepth(1.2);
+    const midReb = this.add.container(0, 0).setScrollFactor(mp).setDepth(1.4);
+    for (const m of h.mid ?? []) {
+      for (const [st, c] of [['ash', midAsh], ['reborn', midReb]] as const) {
+        const im = this.add.image(m.x, m.y, `${m.name}_${st}`).setOrigin(0.5, 1).setScale(m.scale).setFlipX(!!m.flip)
+          .setTint(0x5d6496).setLighting(true);
+        c.add(im);
+      }
+    }
+    for (const c of [midAsh, midReb]) { c.enableFilters(); c.filters!.internal.addBlur(1, 2.5, 2.5, 1); }
+    // темнота вниз в пропасти
+    const pitG = this.add.graphics().setDepth(1.6);
+    for (const [x0, x1] of h.pits ?? []) {
+      pitG.fillGradientStyle(0x05061a, 0x05061a, 0x05061a, 0x05061a, 0, 0, 0.97, 0.97);
+      pitG.fillRect(x0, 780, x1 - x0, h.height - 780);
+    }
+    // игровой план: картина зала + живые предметы
+    const hallAsh = this.add.container(0, 0).setDepth(2);
+    const hallReb = this.add.container(0, 0).setDepth(3);
+    hallAsh.add(this.add.image(0, 0, `${id}_ash`).setOrigin(0).setLighting(true));
+    hallReb.add(this.add.image(0, 0, `${id}_reborn`).setOrigin(0).setLighting(true));
+    for (const p of h.props ?? []) {
+      for (const [st, c] of [['ash', hallAsh], ['reborn', hallReb]] as const) {
+        c.add(this.add.image(p.x, p.y, `${p.name}_${st}`).setOrigin(0.5, 1).setScale(p.scale).setFlipX(!!p.flip).setLighting(true));
+      }
+      if (p.glow === 'cold') this.lights.addLight(p.x, p.y - 80, 260, 0x7fe3e8, 1.1);
+      if (p.glow === 'fire') this.fireLights.push({ x: p.x, y: p.y - 140 * p.scale });
+    }
+    // порядок: пепел снизу, ожившие слои поверх и видны только внутри маски волны
+    this.ashLayers = [farAsh, midAsh, hallAsh];
+    this.rebornLayers = [farReb, midReb, hallReb];
+    // кулисы: почти чёрная листва только по нижнему краю, ближе камеры
+    const fp = h.fgParallax ?? 1.3;
+    for (const f of h.fg ?? []) {
+      const im = this.add.image(f.x, h.height + 30, f.name).setOrigin(0.5, 1).setScale(f.scale).setFlipX(!!f.flip)
+        .setScrollFactor(fp).setDepth(50).setTint(0x3a3858);
+      im.enableFilters(); im.filters!.internal.addBlur(0, 2, 2, 1);
+    }
 
     this.waveMask = this.make.graphics({}, false);
     for (const l of this.rebornLayers) {
@@ -97,7 +147,16 @@ export class HallScene extends Phaser.Scene {
     if (q.get('state') === 'reborn') this.setReborn();
     const camX = q.get('cam');
     if (camX) this.hero.x = Number(camX);
-    window.__GAME__ = { ready: true, lightAltar: () => this.lightAltar(), teleport: (x: number) => { this.hero.x = x; } } as never;
+    if (q.get('nohero') === '1') { this.heroGfx.setVisible(false); this.heroLight.setIntensity(0); this.noHero = true; }
+    window.__GAME__ = {
+      ready: true, lightAltar: () => this.lightAltar(), teleport: (x: number) => { this.hero.x = x; },
+      // снимок одного места: герой и камера сразу в точке (для съёмки одинаковых кадров)
+      snap: (x: number) => {
+        this.hero.x = x; this.hero.vy = 0;
+        const cam = this.cameras.main;
+        cam.scrollX = Phaser.Math.Clamp(x + this.face * 220 - cam.width / 2, 0, this.hall.width - cam.width);
+      },
+    } as never;
   }
 
   private tryAltar() {
@@ -111,10 +170,24 @@ export class HallScene extends Phaser.Scene {
     this.waveR = 0;
     this.altarLight = this.lights.addLight(a.x, a.y - 300, 800, 0xffb050, 1.3);
     this.altarFlame.start();
+    this.lightBraziers();
     this.cameras.main.flash(180, 255, 200, 140);
     this.cameras.main.shake(250, 0.004);
     this.goal.setText('◆ Алтарь зажжён');
     (window.__metrics!.events as unknown[]).push('altar');
+  }
+
+  // жаровни загораются вместе с алтарём (тёплое — только от огня)
+  private lightBraziers() {
+    if (this.braziers.length) return;
+    for (const f of this.fireLights) {
+      this.braziers.push(this.add.particles(f.x, f.y, 'softdot', {
+        x: { min: -30, max: 30 }, speedY: { min: -220, max: -110 }, speedX: { min: -20, max: 20 },
+        lifespan: { min: 350, max: 650 }, scale: { start: 1.1, end: 0.1 }, alpha: { start: 0.55, end: 0 },
+        color: [0xfff0b0, 0xffb43a, 0xff6a1a, 0x9a2a10], blendMode: 'ADD', frequency: 22, quantity: 2,
+      }).setDepth(5));
+      this.lights.addLight(f.x, f.y - 60, 420, 0xff9a40, 1.1);
+    }
   }
 
   private setReborn() {
@@ -125,6 +198,7 @@ export class HallScene extends Phaser.Scene {
     const a = this.hall.live.find((o) => o.type === 'altar')!;
     if (!this.altarLight) this.altarLight = this.lights.addLight(a.x, a.y - 300, 800, 0xffb050, 1.3);
     this.altarFlame.start();
+    this.lightBraziers();
     this.goal.setText('◆ Алтарь зажжён');
   }
 
@@ -140,6 +214,7 @@ export class HallScene extends Phaser.Scene {
     const right = this.keys.RIGHT.isDown || this.keys.D.isDown;
     b.vx = (right ? RUN : 0) - (left ? RUN : 0);
     if (b.vx) this.face = Math.sign(b.vx);
+    if (this.noHero) { b.vx = 0; }
     if (this.jumpQueued && b.onGround) b.vy = -JUMP_V;
     this.jumpQueued = false;
     b.vy = Math.min(b.vy + GRAV * dt, 1800);

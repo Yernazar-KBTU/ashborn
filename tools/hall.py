@@ -35,16 +35,55 @@ def cmd_markup(hp):
     h = load_hall(hp)
     im = Image.new("RGB", (h["width"], h["height"]), MAG)
     d = ImageDraw.Draw(im)
+    sup_after = [s for s in h.get("supports", []) if s["kind"] == "roots" or (s["kind"] == "chain" and s["y"] > 0)]
     for s in h.get("supports", []):
+        if s in sup_after:
+            continue
         if s["kind"] == "pillar":
             d.rectangle([s["x"], s["y"], s["x"] + s["w"], s["y"] + s["h"]], fill=(84, 88, 120))
         elif s["kind"] == "chain":
             for y in range(s["y"], s["y"] + s["h"], 34):
                 d.rounded_rectangle([s["x"] - 9, y, s["x"] + 9, y + 30], radius=8, outline=(52, 54, 80), width=6)
+        elif s["kind"] == "roots":
+            import math
+            for k, (x0, y0, ln) in enumerate(s["strands"]):
+                pts = [(x0 + 10 * math.sin(t / 28 + k) * min(1, t / 40), y0 + t) for t in range(0, ln, 6)]
+                d.line(pts, fill=(60, 52, 70), width=max(4, 9 - k))
     for s in h["solids"]:
         x, y, w, hh = s["x"], s["y"], s["w"], s["h"]
-        d.rounded_rectangle([x, y, x + w, y + hh], radius=18, fill=(107, 111, 142))
+        body = (107, 111, 142)
+        if s.get("brokenRight") or s.get("brokenLeft"):
+            # верх ровный до края, ниже кладка обломана ступенями внутрь
+            steps = [(0, 70), (25, 150), (70, 999)]
+            poly = []
+            if s.get("brokenRight"):
+                r = x + w
+                poly = [(x, y), (r, y)]
+                yy = y
+                for dx, dy in steps:
+                    ny = min(y + dy, y + hh); poly += [(r - dx, yy), (r - dx, ny)]; yy = ny
+                poly += [(x, y + hh)]
+            else:
+                poly = [(x, y), (x + w, y), (x + w, y + hh)]
+                yy = y + hh; pts = []
+                yy = y
+                left = [(x, y)]
+                for dx, dy in steps:
+                    ny = min(y + dy, y + hh); left += [(x + dx, yy), (x + dx, ny)]; yy = ny
+                poly += list(reversed(left))
+            d.polygon(poly, fill=body)
+        else:
+            d.rounded_rectangle([x, y, x + w, y + hh], radius=18, fill=body)
         d.rounded_rectangle([x, y, x + w, y + 22], radius=10, fill=(196, 202, 228))  # светлый верх
+    import math
+    for s in sup_after:
+        if s["kind"] == "roots":
+            for k, (x0, y0, ln) in enumerate(s["strands"]):
+                pts = [(x0 + 10 * math.sin(t / 28 + k) * min(1, t / 40), y0 + t) for t in range(0, ln, 6)]
+                d.line(pts, fill=(60, 52, 70), width=max(4, 9 - k))
+        else:
+            for y in range(s["y"], s["y"] + s["h"], 34):
+                d.rounded_rectangle([s["x"] - 9, y, s["x"] + 9, y + 30], radius=8, outline=(52, 54, 80), width=6)
     out = art_dir(h)
     im.save(out / "markup_full.png")
     for i, (a, b) in enumerate(h["parts"]):
@@ -64,7 +103,7 @@ def objects_in_part(h, i):
     return res
 
 
-NAMES = {"floor": "long floor of thick rounded masonry blocks", "ledge": "stone ledge block",
+NAMES = {"floor": "long floor of thick masonry built from big separate rounded stones", "ledge": "stone ledge block",
          "hanging": "massive stone slab platform", "dais": "raised stone step"}
 
 
@@ -91,12 +130,12 @@ Repaint image 1 as one complete painted layer, pixel-aligned: every object stays
 {chr(10).join(lines)}
 Do not zoom in, do not re-frame, do not move, scale or crop anything. Every walkable top stays on the same horizontal line as in the layout.{gap}
 Do not add new platforms, towers, walls, pipes, roofs or debris. Nothing hangs in the air: pillars and masonry reach down to their base or the bottom edge, chains reach the top edge.
-Ash world under the Eclipse: soft stylized painterly stone (slightly cartoony like Ori and Trine), big rounded simplified blocks, big brush strokes, no cracks, no grunge, no fine detail; saturated cold violet-blue and indigo stone; THICK soft pale ash caps on every walkable top as the lightest shapes with a crisp readable top edge; a few cold dead embers; gold sun-ornament inlays on the stone are fine. Light: one cold pale key light from the upper left, shadows deep turquoise-indigo.
+Ash world under the Eclipse, living masonry like a hand-painted game level: every block is built from BIG SEPARATE rounded stones of slightly different sizes and shades with deep soft seams between them, a few chipped corners, dark iron brackets, bolts and big iron rings set into the stone; gold sun-ornament inlays here and there. On EVERY walkable top lies a THICK soft pale ash cap (like heavy snow) that bulges over the front edge and droops down in soft rounded overhangs and drips; the cap is the lightest shape in the frame with a crisp readable top edge, and the walkable top line stays straight and continuous at the layout height. The thin dark lines hanging below the floor edges are dead roots and a chain dangling down into the pit. A few cold dead embers in the ash. Style: soft stylized painterly, slightly cartoony like Ori and Trine, big brush strokes, rounded simplified shapes, no fine cracks, no grunge; saturated cold violet-blue and indigo stone. Light: one cold pale key light from the upper left, the lower part of the masonry falls into deep turquoise-indigo shadow, the bottom edge almost dark.
 Background: the whole magenta area stays flat pure #FF00FF. Draw nothing there: no sky, no walls, no landscape, no shadows, no glow, no marks, including inside gaps and under arches. No characters, no text. Same aspect ratio as image 1 (16:9)."""
     else:
         p = f"""Image 1 is one painted layer of a hall of our 2D side-view platformer on flat magenta #FF00FF (ash state). Image 2 only shows the colour mood of the reborn world in this game — do not copy its content or composition.
 Pixel-aligned season edit of image 1: only the objects of this hall. Every stone, block, pillar, chain and inlay stays on the same pixels with the same silhouette. Do not move, crop, zoom or mirror. Walkable tops and open gaps do not change.{gap} Nothing new: no extra ledges, planks, blocks, stumps, trees or chains.
-Change only the state, ash → rebirth: remove all ash caps, ash dust and dead embers; the stone becomes warm sandy-violet with soft warm highlights; green moss in the seams; a thin carpet of moss and short grass with small yellow and orange flowers lies on every walkable top where the ash cap was (same thickness as the ash cap); thin vines and roots hang from block edges; chains stay dark iron. Same painted manner, the same cold key light from the upper left, plus soft warm bounce light from below.
+Change only the state, ash → rebirth (match the reborn colours of image 2): remove all ash caps, ash dust and dead embers; the stone becomes WARM SANDY-GOLDEN stone with light peach-cream highlights and soft violet shadows (clean and bright, not brown, not muddy); juicy bright green moss in the seams; a lush thick carpet of bright moss and short grass with many small yellow, orange and white flowers lies on every walkable top where the ash cap was (same shape and thickness as the ash cap, the same rounded overhangs); many fresh green vines with leaves and small flowers hang from block edges; the dead roots in the pit become living green roots with leaves; iron stays dark iron. Same painted manner, the same cold key light from the upper left, plus soft warm bounce light from below.
 Everything outside the objects stays flat pure #FF00FF, including gaps. No characters, no text. Same aspect ratio as image 1."""
     print(p)
 
@@ -128,7 +167,11 @@ def measure_tops(mask, h, i, dy_extra=0):
             continue
         c0, c1 = x0 + (x1 - x0) // 4, x1 - (x1 - x0) // 4
         tops = []
+        covers = [(o["x"] - a - 20, o["x"] + o["w"] - a + 20) for o in h["solids"] + [q for q in h.get("supports", []) if q["kind"] == "pillar"]
+                  if o is not s and o.get("y", 0) < s["y"] and "w" in o]
         for c in range(c0, c1, 4):
+            if any(l <= c <= r for l, r in covers):
+                continue
             y0, y1 = max(0, s["y"] - 90), min(mask.shape[0] - 8, s["y"] + 90)
             col = mask[y0:y1 + 8, c]
             for k in range(0, y1 - y0):
@@ -237,19 +280,41 @@ def cmd_nudge(hp, i, state, sid, dy):
     s = next(x for x in h["solids"] if x["id"] == sid)
     sup = [x for x in h.get("supports", []) if x["for"] == sid and x["kind"] == "pillar"]
     x0 = max(s["x"] - 12, a) - a; x1 = min(s["x"] + s["w"] + 12, b) - a
-    y0 = max(0, s["y"] - 60); y1 = max([s["y"] + s["h"] + 10] + [p["y"] + p["h"] - 4 for p in sup])
+    y0 = max(0, s["y"] - 60); y1 = max([s["y"] + s["h"] + 30] + [p["y"] + p["h"] - 4 for p in sup])
     d = art_dir(h)
     for kind in ("aligned", "cut"):
         f = d / f"{state}_p{i}_{kind}.png"
         im = np.array(Image.open(f))
         box = im[y0:y1, x0:x1].copy()
-        im[y0 + dy:y1 + dy, x0:x1] = box  # dy < 0 — вверх; нижние строки остаются от исходника
+        clear = np.array([255, 0, 255] if im.shape[2] == 3 else [0, 0, 0, 0], np.uint8)
+        im[y0:y1, x0:x1] = clear  # освобождаем место блока, потом ставим его со сдвигом
+        im[y0 + dy:y1 + dy, x0:x1] = box
         Image.fromarray(im).save(f)
     mask = opaque_mask(np.array(Image.open(d / f"{state}_p{i}_aligned.png").convert("RGB")))
     for t in measure_tops(mask, h, i):
         print(f"  {t[0]}: сдвиг {t[2]:+d} px", "OK" if abs(t[2]) <= TOL else "СДВИГ")
 
 
+def cmd_grade(hp, state):
+    """Тёплый песочный камень возрождения: красно-розовые пиксели к песочно-персиковым (мох и золото не трогаем)."""
+    h = load_hall(hp)
+    for i in range(len(h["parts"])):
+        for kind in ("cut", "aligned"):
+            f = art_dir(h) / f"{state}_p{i}_{kind}.png"
+            im = Image.open(f); rgba = im.mode == "RGBA"
+            a = np.array(im.convert("RGBA"))
+            hsv = np.array(Image.fromarray(a[..., :3]).convert("HSV")).astype(float)
+            hh, ss, vv = hsv[..., 0], hsv[..., 1], hsv[..., 2]
+            stone = ((hh < 22) | (hh > 238)) & (ss > 50) & (vv > 60)
+            if not rgba:
+                stone &= ~((a[..., 0] > 230) & (a[..., 2] > 230) & (a[..., 1] < 40))
+            hh = np.where(stone, np.where(hh > 238, (hh + 25) % 256, hh + 7), hh)
+            ss = np.where(stone, ss * 0.85, ss); vv = np.where(stone, np.minimum(255, vv * 1.05), vv)
+            rgb = np.array(Image.fromarray(np.stack([hh, ss, vv], -1).astype(np.uint8), mode="HSV").convert("RGB"))
+            Image.fromarray(np.dstack([rgb, a[..., 3]]) if rgba else rgb).save(f)
+    print("grade: готово")
+
+
 if __name__ == "__main__":
     c, *args = sys.argv[1:]
-    sys.exit({"markup": cmd_markup, "prompt": cmd_prompt, "fit": cmd_fit, "stitch": cmd_stitch, "far": cmd_far, "nudge": cmd_nudge}[c](*args) or 0)
+    sys.exit({"markup": cmd_markup, "prompt": cmd_prompt, "fit": cmd_fit, "stitch": cmd_stitch, "far": cmd_far, "nudge": cmd_nudge, "grade": cmd_grade}[c](*args) or 0)

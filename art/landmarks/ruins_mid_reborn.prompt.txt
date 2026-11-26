@@ -1,0 +1,4 @@
+Image 1 is a sprite sheet of 2 background landmarks on flat magenta #FF00FF (ash state). Image 2 only shows the colour mood of the reborn world in this game — do not copy its content.
+Pixel-aligned edit of image 1: both objects stay on the same pixels with the same silhouettes and size; do not move, crop, zoom or mirror; the background stays flat pure #FF00FF.
+Change only the state, ash → rebirth: remove all ash; the stone becomes soft warm sandy-violet (still a background object: softer and lower in contrast than gameplay props); the knight statue is overgrown with bright moss on shoulders and helmet, green ivy with small yellow and white flowers climbs his cloak and sword, the sun sign on his chest glows faint gold; the arch is covered with moss, ivy and hanging flowering vines, the chain stays dark iron. The light stays cool; warmth only as a faint gold glow of the sun sign.
+Same painted manner. No text.

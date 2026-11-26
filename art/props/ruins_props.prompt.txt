@@ -1,0 +1,8 @@
+A sprite sheet of 5 separate game props for our 2D side-view metroidvania, zone "Ash Ruins", ash state. Strictly side view, on a perfectly flat pure magenta #FF00FF background, the 5 props in one row, well separated with wide empty magenta gaps between them (they must not touch each other or the image edges), all standing on the same invisible ground line near the bottom, no shadows on the background, no ground, nothing else.
+Left to right:
+1. a broken stone column stump of violet-blue stone with a dim gold ring, its top broken off, thick soft pale ash cap on top (about as tall as 1.3 hero heights);
+2. a round clay-stone urn with a gold sun band, a little ash spilling from its rim;
+3. a standing iron brazier on three legs with a wide bowl, EXTINGUISHED: full of cold grey ash and dark dead coals, no fire, no glow;
+4. a low pile of rounded broken masonry blocks with soft ash caps;
+5. a cluster of cold pale-turquoise crystals growing from a small rock, softly glowing cold (no warm colour).
+Style exactly like images 1 and 2 (soft stylized painterly, slightly cartoony like Ori and Trine, rounded simplified shapes, big brush strokes, no fine detail, no cracks, no grunge, saturated cold violet-blue stone, cold key light from the upper left). Images 1 and 2 set the style only. No text, no characters.

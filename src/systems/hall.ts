@@ -5,6 +5,12 @@ export type HallData = {
   spawn: { x: number; y: number };
   solids: Solid[];
   live: { type: string; id: string; x: number; y: number }[];
+  props?: { name: string; x: number; y: number; scale: number; flip?: boolean; glow?: 'cold' | 'fire' }[];
+  mid?: { name: string; x: number; y: number; scale: number; flip?: boolean }[];
+  midParallax?: number;
+  fg?: { name: string; x: number; scale: number; flip?: boolean }[];
+  fgParallax?: number;
+  pits?: number[][];
 };
 
 export type Body = { x: number; y: number; vx: number; vy: number; w: number; h: number; onGround: boolean };
