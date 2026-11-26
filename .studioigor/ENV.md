@@ -27,10 +27,17 @@ VERIFIED: yes
 RUN: npm run dev -- --open
 TEST: npx tsc --noEmit && npx vitest run
 BUILD: npm run build
-CAPTURE: npm run build && node tools/capture.mjs --dir dist --out .studioigor/captures/hello --duration 4 --every 1 --inputs tools/inputs/hello.json --wait-for "window.__GAME__?.ready"
+CAPTURE: npm run build && node tools/capture.mjs --dir dist --url "/?room=r1" --out .studioigor/captures/hello --duration 4 --every 1 --inputs tools/inputs/hello.json --wait-for "window.__GAME__?.ready"
 EDITOR: none — the code is in the repository
 
+## Bot and checks
+- BOT: npm run build && node tools/capture.mjs --dir dist --url "/?room=r1&bot=1" --out .studioigor/captures/bot --duration 200 --start 199 --every 300 --timeout 260 --allow-errors --wait-for "window.__GAME__?.ready"  (metrics.json → game.stuck пустой, completed=true)
+- SHOOT: tools/shoot_hall.sh <hall> "x1 x2 …" nohero  (кадры одних мест в пепле и после возрождения + lightcheck)
+- ART: python3 tools/art_queue.py art/queue.json → python3 tools/postqueue.py
+
 ## Pitfalls
+- Vite 8 не даёт второй dev-сервер, пока открыт первый: кадры снимаем со сборки (--dir dist).
+- Headless Chromium без флага --use-angle=metal рисует программно (3–5 к/с): флаг уже в tools/capture.mjs.
 - Phaser 4, не 3: фильтры вместо preFX/postFX, setLighting(true) вместо Light2D, setTintFill нет, Math.TAU = 2π. Сверять с node_modules/phaser/types и docs/skills в пакете.
 - Кадры только headless (capture.mjs). Окно браузера автора без спроса не открывать; RUN (--open) — только когда автор просит поиграть.
 - FPS мерить только в настоящем Chrome с окном и только с разрешения автора.
