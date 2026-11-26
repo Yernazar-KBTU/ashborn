@@ -1,49 +1,53 @@
 {
  "run": {
-  "fw": 385,
-  "fh": 274,
-  "ax": 0.6091,
-  "ay": 0.9708,
+  "fw": 366,
+  "fh": 262,
+  "ax": 0.6095,
+  "ay": 0.9656,
   "n": 10,
   "fps": 16,
   "loop": true,
   "v2": true
  },
  "idle": {
-  "fw": 184,
-  "fh": 188,
-  "ax": 0.5416,
-  "ay": 0.9787,
-  "n": 6,
-  "fps": 8,
-  "loop": true
+  "fw": 230,
+  "fh": 240,
+  "ax": 0.5894,
+  "ay": 0.9865,
+  "n": 8,
+  "fps": 10,
+  "loop": true,
+  "v2": true
  },
  "jump": {
-  "fw": 191,
-  "fh": 178,
-  "ax": 0.5056,
-  "ay": 0.9775,
-  "n": 4,
-  "fps": 10,
-  "loop": false
+  "fw": 375,
+  "fh": 290,
+  "ax": 0.4922,
+  "ay": 0.9755,
+  "n": 6,
+  "fps": 16,
+  "loop": false,
+  "v2": true
  },
  "fall": {
-  "fw": 183,
-  "fh": 195,
-  "ax": 0.5012,
-  "ay": 0.9795,
-  "n": 4,
-  "fps": 10,
-  "loop": true
+  "fw": 308,
+  "fh": 292,
+  "ax": 0.5463,
+  "ay": 0.976,
+  "n": 6,
+  "fps": 16,
+  "loop": true,
+  "v2": true
  },
  "dash": {
-  "fw": 212,
-  "fh": 168,
-  "ax": 0.4731,
-  "ay": 0.9762,
-  "n": 4,
+  "fw": 382,
+  "fh": 246,
+  "ax": 0.5544,
+  "ay": 0.972,
+  "n": 6,
   "fps": 16,
-  "loop": false
+  "loop": false,
+  "v2": true
  },
  "attack1": {
   "fw": 582,
@@ -53,6 +57,7 @@
   "n": 12,
   "fps": 18,
   "loop": false,
+  "v2": true,
   "sheet": "combo",
   "start": 0,
   "end": 3
@@ -65,6 +70,7 @@
   "n": 12,
   "fps": 18,
   "loop": false,
+  "v2": true,
   "sheet": "combo",
   "start": 4,
   "end": 7
@@ -77,45 +83,50 @@
   "n": 12,
   "fps": 18,
   "loop": false,
+  "v2": true,
   "sheet": "combo",
   "start": 8,
   "end": 11
  },
  "downstrike": {
-  "fw": 193,
-  "fh": 234,
-  "ax": 0.5035,
-  "ay": 0.9829,
-  "n": 4,
-  "fps": 12,
-  "loop": false
+  "fw": 398,
+  "fh": 308,
+  "ax": 0.4714,
+  "ay": 0.9765,
+  "n": 6,
+  "fps": 16,
+  "loop": false,
+  "v2": true
  },
  "throw": {
-  "fw": 194,
-  "fh": 178,
-  "ax": 0.5004,
-  "ay": 0.9775,
-  "n": 6,
-  "fps": 12,
-  "loop": false
+  "fw": 545,
+  "fh": 244,
+  "ax": 0.3768,
+  "ay": 0.9873,
+  "n": 8,
+  "fps": 16,
+  "loop": false,
+  "v2": true
  },
  "hurt": {
-  "fw": 204,
-  "fh": 181,
-  "ax": 0.5292,
-  "ay": 0.9779,
+  "fw": 324,
+  "fh": 292,
+  "ax": 0.6497,
+  "ay": 0.9889,
   "n": 4,
   "fps": 12,
-  "loop": false
+  "loop": false,
+  "v2": true
  },
  "rebirth": {
-  "fw": 195,
-  "fh": 179,
-  "ax": 0.484,
-  "ay": 0.9777,
+  "fw": 343,
+  "fh": 243,
+  "ax": 0.5674,
+  "ay": 0.9722,
   "n": 8,
-  "fps": 9,
-  "loop": false
+  "fps": 10,
+  "loop": false,
+  "v2": true
  },
  "combo": {
   "fw": 582,
@@ -125,6 +136,16 @@
   "n": 12,
   "fps": 18,
   "loop": false,
+  "v2": true
+ },
+ "whirl": {
+  "fw": 439,
+  "fh": 302,
+  "ax": 0.4597,
+  "ay": 0.9729,
+  "n": 8,
+  "fps": 16,
+  "loop": true,
   "v2": true
  }
 }

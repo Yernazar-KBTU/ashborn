@@ -6,7 +6,7 @@ import { Chain } from './Chain';
 // Логика движения живёт в сцене/системах; сюда приходят только положение, скорость и состояние.
 type Meta = { fw: number; fh: number; ax: number; ay: number; n: number; fps: number; loop: boolean; sheet?: string; start?: number; end?: number; v2?: boolean };
 const ANIMS = animsJson as Record<string, Meta>;
-export type KairAnim = 'idle' | 'run' | 'jump' | 'fall' | 'dash' | 'attack1' | 'attack2' | 'attack3' | 'downstrike' | 'throw' | 'hurt' | 'rebirth';
+export type KairAnim = 'idle' | 'run' | 'jump' | 'fall' | 'dash' | 'attack1' | 'attack2' | 'attack3' | 'downstrike' | 'throw' | 'hurt' | 'rebirth' | 'whirl';
 
 // Точки на теле относительно опоры (ступни), при взгляде вправо, в px игры.
 const HAND = { x: 30, y: -56 };
@@ -30,7 +30,7 @@ export class KairView {
 
   static preload(scene: Phaser.Scene) {
     for (const [k, m] of Object.entries(ANIMS)) if (!m.sheet) scene.load.spritesheet(`kair_${k}`, `assets/hero/${k}.png`, { frameWidth: m.fw, frameHeight: m.fh });
-    scene.load.image('sickle', 'assets/hero/sickle.png');
+    scene.load.image('sickle', 'assets/hero/reaper.png');
   }
 
   static has(name: string) { return name in ANIMS; }
@@ -80,6 +80,18 @@ export class KairView {
   get anim() { return this.cur; }
   get playing() { return this.sprite.anims.isPlaying; }
   get frame() { return this.sprite.anims.currentFrame?.index ?? 0; }
+
+  // остаточный огненный силуэт текущего кадра (рывок, смазы ударов)
+  private ghostT = 0;
+  ghosts(dt: number, on: boolean) {
+    this.ghostT -= dt;
+    if (!on || this.ghostT > 0) return;
+    this.ghostT = 0.035;
+    const s = this.sprite, f = s.frame;
+    const g = this.scene.add.image(s.x, s.y, s.texture.key, f.name).setOrigin(s.originX, s.originY).setFlipX(s.flipX)
+      .setTint(0xff7a2a).setAlpha(0.45).setBlendMode(Phaser.BlendModes.ADD).setDepth(s.depth - 0.05);
+    this.scene.tweens.add({ targets: g, alpha: 0, duration: 220, onComplete: () => g.destroy() });
+  }
 
   // опора по ступням: при взгляде влево ось = 1 - ax (кадр отражается вокруг ступней, а не середины)
   place(x: number, y: number, face: number) {

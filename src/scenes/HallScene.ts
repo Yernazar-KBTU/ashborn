@@ -35,6 +35,8 @@ export class HallScene extends Phaser.Scene {
   private altarLight?: Phaser.GameObjects.Light;
   private goal!: Phaser.GameObjects.Text;
   private noHero = false;
+  private freezeT = 0; // стоп-кадр на попадании
+  private hitDone = false;
   private wings: { im: Phaser.GameObjects.Image; base: number }[] = [];
 
   constructor() { super('hall'); }
@@ -144,8 +146,8 @@ export class HallScene extends Phaser.Scene {
     this.heroLight = this.lights.addLight(0, 0, 460, 0xff9a40, 1.6);
 
     const kb = this.input.keyboard!;
-    kb.on('keydown-H', () => this.startAct('hurt', 0.35));
-    kb.on('keydown-R', () => this.startAct('rebirth', 1.0));
+    kb.on('keydown-H', () => this.startAct('hurt', 0.34));
+    kb.on('keydown-R', () => this.startAct('rebirth', 0.8));
     for (const n of [0, 1, 2, 3]) kb.on(`keydown-${['ZERO', 'ONE', 'TWO', 'THREE'][n]}`, () => (this.stage = n));
 
     // HUD
@@ -192,8 +194,7 @@ export class HallScene extends Phaser.Scene {
   }
 
   private startAct(kind: KairAnim, dur: number) {
-    if (this.act && this.act.kind === 'dash' && kind !== 'dash') return;
-    this.act = { kind, t: 0, dur };
+    this.act = { kind, t: 0, dur }; this.hitDone = false;
     this.kair.play(kind, true);
   }
 
@@ -277,7 +278,10 @@ export class HallScene extends Phaser.Scene {
   update(_t: number, dtMs: number) {
     this.inp.poll();
     if (this.inp.take('attack')) { this.tryAltar(); this.attack(); }
-    if (this.inp.take('throw')) this.startAct('throw', 0.55);
+    if (this.inp.take('throw')) this.startAct('throw', 0.5);
+    if (this.inp.take('whirl')) this.startAct('whirl', 1.0);
+    if (this.freezeT > 0) { this.freezeT -= dtMs / 1000; this.kair.sprite.anims.pause(); this.draw(1); return; }
+    if (this.kair.sprite.anims.isPaused) this.kair.sprite.anims.resume();
     this.acc += Math.min(dtMs / 1000, 0.1);
     const press = { jump: this.inp.take('jump'), dash: this.inp.take('dash'), hook: this.inp.take('hook') };
     while (this.acc >= STEP) {
@@ -292,7 +296,7 @@ export class HallScene extends Phaser.Scene {
   private step(dt: number, press: { jump: boolean; dash: boolean; hook: boolean }) {
     const b = this.hero;
     const a = this.act;
-    const locked = !!a && (a.kind === 'hurt' || a.kind === 'rebirth');
+    const locked = !!a && (a.kind === 'hurt' || a.kind === 'rebirth' || a.kind === 'whirl');
     const standingAttack = !!a && a.kind.startsWith('attack') && b.onGround;
     const dir = locked || standingAttack || this.noHero ? 0 : this.inp.dir;
     stepMover(b, { dir, jumpHeld: this.inp.isDown('jump'), jumpPressed: press.jump && !locked, dashPressed: press.dash && !locked,
@@ -302,7 +306,11 @@ export class HallScene extends Phaser.Scene {
     this.face = b.face;
     if (a) {
       a.t += dt;
-      if (a.kind === 'throw') { const k = a.t / a.dur; this.kair.throwSickle(k < 0.2 || k > 0.92 ? 0 : Math.sin((k - 0.2) / 0.72 * Math.PI), THROW_D); }
+      // финишер и удар вниз: стоп-кадр + тряска (полноценно — на попадании по врагу, шаг 7)
+      if (!this.hitDone && ((a.kind === 'attack3' && a.t > 0.12) || (a.kind === 'downstrike' && b.onGround && a.t > 0.15))) {
+        this.hitDone = true; this.freezeT = 0.07; this.cameras.main.shake(140, 0.006);
+      }
+      if (a.kind === 'throw') { const k = a.t / a.dur; this.kair.throwSickle(k < 0.3 || k > 0.86 ? 0 : Math.sin((k - 0.3) / 0.56 * Math.PI), THROW_D); }
       if (a.t >= a.dur || (a.kind === 'downstrike' && b.onGround && a.t > 0.15)) { if (a.kind === 'throw') this.kair.throwSickle(0, 0); this.act = undefined; }
     }
     this.comboT -= dt;
@@ -345,6 +353,7 @@ export class HallScene extends Phaser.Scene {
     if (b.dashT > 0 && k.anim !== 'dash') k.play('dash');
     k.place(rx, ry, this.face);
     k.update(1 / 60, b.vx, b.vy, b.dashT > 0);
+    k.ghosts(1 / 60, b.dashT > 0 || (!!act && (act.kind.startsWith('attack') || act.kind === 'downstrike') && act.t < 0.16));
     // камера: мягкое следование с опережением
     const cam = this.cameras.main;
     cam.scrollX += (rx + this.face * 220 - cam.width / 2 - cam.scrollX) * 0.07;
