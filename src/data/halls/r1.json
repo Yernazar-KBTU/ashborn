@@ -187,19 +187,22 @@
       "name": "column",
       "x": 420,
       "y": 792,
-      "scale": 0.9
+      "scale": 0.9,
+      "decor": true
     },
     {
       "name": "urn",
       "x": 1090,
       "y": 792,
-      "scale": 0.6
+      "scale": 0.6,
+      "decor": true
     },
     {
       "name": "rubble",
       "x": 1580,
       "y": 794,
-      "scale": 0.75
+      "scale": 0.75,
+      "decor": true
     },
     {
       "name": "crystal",
@@ -220,7 +223,8 @@
       "x": 3790,
       "y": 792,
       "scale": 0.55,
-      "flip": true
+      "flip": true,
+      "decor": true
     }
   ],
   "mid": [
@@ -240,30 +244,13 @@
   "fg": [
     {
       "name": "fgA",
-      "x": 120,
-      "scale": 0.75
-    },
-    {
-      "name": "fgC",
-      "x": 1850,
+      "corner": "left",
       "scale": 0.7
     },
     {
-      "name": "fgB",
-      "x": 2850,
-      "scale": 0.6,
-      "flip": true
-    },
-    {
-      "name": "fgA",
-      "x": 3650,
-      "scale": 0.75,
-      "flip": true
-    },
-    {
       "name": "fgC",
-      "x": 4380,
-      "scale": 0.7
+      "corner": "right",
+      "scale": 0.68
     }
   ],
   "fgParallax": 1.3,

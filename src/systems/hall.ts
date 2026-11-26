@@ -5,10 +5,10 @@ export type HallData = {
   spawn: { x: number; y: number };
   solids: Solid[];
   live: { type: string; id: string; x: number; y: number }[];
-  props?: { name: string; x: number; y: number; scale: number; flip?: boolean; glow?: 'cold' | 'fire' }[];
+  props?: { name: string; x: number; y: number; scale: number; flip?: boolean; glow?: 'cold' | 'fire'; decor?: boolean }[];
   mid?: { name: string; x: number; y: number; scale: number; flip?: boolean }[];
   midParallax?: number;
-  fg?: { name: string; x: number; scale: number; flip?: boolean }[];
+  fg?: { name: string; corner: 'left' | 'right'; scale: number }[];
   fgParallax?: number;
   pits?: number[][];
 };

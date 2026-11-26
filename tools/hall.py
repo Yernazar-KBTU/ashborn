@@ -7,6 +7,7 @@
         → art/halls/<id>/<state>_pN_aligned.png (RGB на пурпуре) и _cut.png (RGBA); печатает сдвиг каждой опоры
   python3 tools/hall.py stitch <hall.json> <ash|reborn> → public/assets/halls/<id>/<state>.webp
   python3 tools/hall.py far <hall.json> <painting.png> <ash|reborn> → public/assets/halls/<id>/far_<state>.webp
+Цепочка возрождения: fit (каждая часть) → nudge (если нужно) → grade (камень) → moss (мох) → stitch; даль: far → coolfar.
 """
 import json, sys, statistics
 from pathlib import Path
@@ -315,6 +316,43 @@ def cmd_grade(hp, state):
     print("grade: готово")
 
 
+def cmd_moss(hp, state):
+    """Мох возрождения: от кислотного лайма к сочному зелёному #7FA64A, -20% насыщенности, 3 оттенка пятнами (шумом)."""
+    h = load_hall(hp)
+    for i in range(len(h["parts"])):
+        for kind in ("cut", "aligned"):
+            f = art_dir(h) / f"{state}_p{i}_{kind}.png"
+            im = Image.open(f); rgba = im.mode == "RGBA"
+            a = np.array(im.convert("RGBA"))
+            hsv = np.array(Image.fromarray(a[..., :3]).convert("HSV")).astype(float)
+            hh, ss, vv = hsv[..., 0], hsv[..., 1], hsv[..., 2]
+            moss = (hh > 34) & (hh < 62) & (ss > 80) & (vv > 60)
+            H, W = hh.shape
+            rng = np.random.default_rng(7)
+            n = np.array(Image.fromarray((rng.random((H // 64 + 2, W // 64 + 2)) * 255).astype(np.uint8)).resize((W, H), Image.BICUBIC)).astype(float) / 255
+            shift = 10 + 12 * n  # 3 оттенка: жёлто-зелёный … травяной
+            hh = np.where(moss, hh + shift, hh)
+            ss = np.where(moss, ss * 0.8, ss); vv = np.where(moss, vv * (0.86 + 0.1 * n), vv)
+            rgb = np.array(Image.fromarray(np.stack([hh, ss, vv], -1).clip(0, 255).astype(np.uint8), mode="HSV").convert("RGB"))
+            Image.fromarray(np.dstack([rgb, a[..., 3]]) if rgba else rgb).save(f)
+    print("moss: готово")
+
+
+def cmd_coolfar(hp):
+    """Даль возрождения: тёплое без огня (золотой диск) приглушить — тепло только от огня."""
+    h = load_hall(hp)
+    f = art_dir(h) / "far_reborn_fit.png"
+    a = np.array(Image.open(f).convert("RGB"))
+    hsv = np.array(Image.fromarray(a).convert("HSV")).astype(float)
+    hh, ss, vv = hsv[..., 0], hsv[..., 1], hsv[..., 2]
+    warm = (hh > 8) & (hh < 40) & (ss > 60) & (vv > 70)
+    hsv[..., 1] = np.where(warm, ss * 0.3, ss); hsv[..., 2] = np.where(warm, vv * 0.82, vv)
+    hsv[..., 0] = np.where(warm, (hh + 120) % 256, hh) * 0 + np.where(warm, 128, hh)  # остаток тона — холодный бирюзовый
+    out = Image.fromarray(hsv.astype(np.uint8), mode="HSV").convert("RGB")
+    out.save(f); out.save(pub_dir(h) / "far_reborn.webp", quality=88, method=6)
+    print("coolfar: готово")
+
+
 if __name__ == "__main__":
     c, *args = sys.argv[1:]
-    sys.exit({"markup": cmd_markup, "prompt": cmd_prompt, "fit": cmd_fit, "stitch": cmd_stitch, "far": cmd_far, "nudge": cmd_nudge, "grade": cmd_grade}[c](*args) or 0)
+    sys.exit({"markup": cmd_markup, "prompt": cmd_prompt, "fit": cmd_fit, "stitch": cmd_stitch, "far": cmd_far, "nudge": cmd_nudge, "grade": cmd_grade, "moss": cmd_moss, "coolfar": cmd_coolfar}[c](*args) or 0)
