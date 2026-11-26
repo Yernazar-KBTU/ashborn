@@ -8,7 +8,7 @@ sched="["; t=0.4; for x in $spots; do sched+="{\"t\": $t, \"eval\": \"window.__G
 echo $sched > /tmp/shoot_$id.json
 n=${#spots}
 for st in ash reborn; do
-  q="/?hall=$id$nh"; [[ $st == reborn ]] && q="$q&state=reborn"
+  q="/?room=$id$nh"; [[ $st == reborn ]] && q="$q&lit=1"
   node tools/capture.mjs --dir dist --url "$q" --out $out/$st --duration $n --start 0.9 --every 1 --inputs /tmp/shoot_$id.json --wait-for "window.__GAME__?.ready" | tail -1
 done
 python3 tools/lightcheck.py $out

@@ -84,8 +84,8 @@ export class GameScene extends Phaser.Scene {
     }
     L('altar', 'assets/props/altar.webp'); L('reaperfly', 'assets/hero/reaper.png');
     for (const p of h.props ?? []) for (const st of ['ash', 'reborn']) L(`${p.name}_${st}`, `assets/props/${p.name}_${st}.webp`);
-    for (const m of h.mid ?? []) for (const st of ['ash', 'reborn']) L(`${m.name}_${st}`, `assets/landmarks/${m.name}_${st}.webp`);
-    for (const f of h.fg ?? []) L(f.name, `assets/landmarks/${f.name}.webp`);
+    for (const m of h.mid ?? []) for (const st of ['ash', 'reborn']) L(`${m.name}_${st}`, `assets/landmarks/${m.name}_${st}_b.webp`);
+    for (const f of h.fg ?? []) L(f.name, `assets/landmarks/${f.name}_b.webp`);
     for (const k of ['bridge', 'lift', 'grate', 'hbrazier']) L(`mech_${k}`, `assets/props/mech_${k}.webp`);
     KairView.preload(this); EnemyView.preload(this);
     if (h.arena) for (const [k, m] of Object.entries(bossAnims as Record<string, { fw: number; fh: number }>)) if (!this.textures.exists(k)) this.load.spritesheet(k, `assets/boss/${k}.png`, { frameWidth: m.fw, frameHeight: m.fh });
@@ -116,7 +116,7 @@ export class GameScene extends Phaser.Scene {
     const kb = this.input.keyboard!;
     kb.on('keydown-ESC', () => this.togglePause()); kb.on('keydown-P', () => this.togglePause());
     window.addEventListener('keydown', () => audio.unlock(), { once: true });
-    if (q.get('nohero') === '1') this.kair.sprite.setAlpha(0);
+    if (q.get('nohero') === '1') this.noHero = true;
     window.__GAME__ = {
       ready: true, scene: this, hall: h.id,
       snap: (x: number) => { this.m.x = this.prev.x = x; this.m.y = this.prev.y = this.floorAt(x); this.m.vy = 0; cam.scrollX = Phaser.Math.Clamp(x - 740, 0, h.width - 1920); },
@@ -136,7 +136,6 @@ export class GameScene extends Phaser.Scene {
     for (const m of h.mid ?? []) for (const [st, c] of [['ash', midA], ['reborn', midR]] as const) {
       if (this.textures.exists(`${m.name}_${st}`)) c.add(this.add.image(m.x, m.y, `${m.name}_${st}`).setOrigin(0.5, 1).setScale(m.scale).setFlipX(!!m.flip).setTint(0x5d6496).setLighting(true));
     }
-    for (const c of [midA, midR]) { c.enableFilters(); c.filters!.internal.addBlur(1, 2.5, 2.5, 1); }
     const pitG = this.add.graphics().setDepth(1.6);
     for (const [x0, x1] of h.pits ?? []) {
       pitG.fillGradientStyle(0x040a26, 0x040a26, 0x040a26, 0x040a26, 0, 0, 1, 1).fillRect(x0 - 70, 790, x1 - x0 + 140, 170);
@@ -158,14 +157,14 @@ export class GameScene extends Phaser.Scene {
     this.rebL = [farR, midR, hallR].filter(Boolean) as (Phaser.GameObjects.Image | Phaser.GameObjects.Container)[];
     this.waveMask = this.make.graphics({}, false);
     if (this.reborn) for (const a of this.ashL) (a as Phaser.GameObjects.Image).setVisible(false);
-    else for (const l of this.rebL) { l.enableFilters(); l.filters!.external.addMask(this.waveMask, false, this.cameras.main); }
+    else for (const l of this.rebL) { l.enableFilters(); l.filters!.external.addMask(this.waveMask, false, this.cameras.main); l.setVisible(false); } // включаются только с волной
     this.waveRing = this.add.graphics().setDepth(6).setBlendMode(Phaser.BlendModes.ADD);
     this.bridgesG = this.add.graphics().setDepth(4);
     for (const f of h.fg ?? []) {
       if (!this.textures.exists(f.name)) continue;
       const left = f.corner === 'left';
       const im = this.add.image(left ? -60 : 1980, h.height + 40, f.name).setOrigin(left ? 0 : 1, 1).setScale(f.scale).setScrollFactor(0).setDepth(50).setTint(0x3a3858);
-      im.enableFilters(); im.filters!.internal.addBlur(0, 2, 2, 1); this.wings.push({ im, base: im.x });
+      this.wings.push({ im, base: im.x });
     }
     if (!this.textures.exists('vignette')) {
       const cv = this.textures.createCanvas('vignette', 960, 540)!; const ctx = cv.getContext();
@@ -372,6 +371,7 @@ export class GameScene extends Phaser.Scene {
   }
   private dashHit?: Set<string>;
   private hurtCount = 0;
+  private noHero = false;
 
   private enemiesStep(dt: number) {
     const b = this.m;
@@ -410,7 +410,7 @@ export class GameScene extends Phaser.Scene {
     R.altar = { hall: this.h.id, x: a.l.x, y: a.l.y };
     a.fire!.start(); a.light = this.lights.addLight(a.l.x, a.l.y - 200, 700, 0xffb050, 1.3);
     this.cameras.main.flash(180, 255, 200, 140); this.cameras.main.shake(250, 0.004); audio.sfx('altar');
-    if (!this.reborn) this.wave = { x: a.l.x, y: a.l.y - 60, r: 0 };
+    if (!this.reborn) { this.wave = { x: a.l.x, y: a.l.y - 60, r: 0 }; for (const l of this.rebL) l.setVisible(true); }
     if (a.l.ability === 'double' && !R.abilities.includes('double')) {
       R.abilities.push('double'); this.m.canDouble = true; audio.sfx('ability');
       this.time.delayedCall(900, () => this.toast('Огненные крылья: двойной прыжок'));
@@ -536,7 +536,7 @@ export class GameScene extends Phaser.Scene {
   private bossDead() {
     const R = run(); R.bossDone = true; saveRun(R); audio.sfx('roar'); this.bark('boss:dead');
     this.cameras.main.flash(600, 255, 230, 180);
-    this.wave = { x: this.boss!.x, y: this.boss!.y - 100, r: 0 };
+    this.wave = { x: this.boss!.x, y: this.boss!.y - 100, r: 0 }; for (const l of this.rebL) l.setVisible(true);
     audio.music('ending');
   }
 
@@ -638,7 +638,7 @@ export class GameScene extends Phaser.Scene {
     k.update(1 / 60, b.vx, b.vy, b.dashT > 0);
     k.hook(b.hook ? b.hook.ring : undefined);
     k.ghosts(1 / 60, b.dashT > 0 || (!!act && (act.kind.startsWith('attack') || act.kind === 'downstrike') && act.t > 0.16 && act.t < 0.32));
-    k.sprite.setAlpha(this.dead > 0 ? 0.15 : this.invuln > 0 ? 0.55 + 0.45 * Math.sin(t * 40) : 1);
+    k.sprite.setAlpha(this.noHero ? 0 : this.dead > 0 ? 0.15 : this.invuln > 0 ? 0.55 + 0.45 * Math.sin(t * 40) : 1);
     // ступени углей видны на самом Кайре: тление → пламя → огненные крылья (свет и ореол)
     const st = stageOf(this.embers);
     this.heroLight.setPosition(x, y - 100 * KAIR_SCALE).setRadius(380 + st * 90).setIntensity(1.1 + st * 0.35);

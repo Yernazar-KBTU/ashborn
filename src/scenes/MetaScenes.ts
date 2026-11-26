@@ -104,21 +104,25 @@ export class CutsceneScene extends Phaser.Scene {
     const p = plans[this.i];
     const layers: Phaser.GameObjects.Image[] = [];
     if (this.textures.exists(p.img)) {
-      // 3 слоя глубины из одного кадра: даль (вся картина), середина и передний план (нижние полосы) с разным сдвигом
+      // кадр + 2 слоя тумана глубины, плывущие с разной скоростью (параллакс без двоения картинки)
       const base = this.add.image(960, 525, p.img); const sc = 1920 / base.width * 1.12; base.setScale(sc); layers.push(base);
-      const mid = this.add.image(960, 525, p.img).setScale(sc).setCrop(0, base.height * 0.55, base.width, base.height * 0.45); layers.push(mid);
-      const front = this.add.image(960, 525, p.img).setScale(sc).setCrop(0, base.height * 0.8, base.width, base.height * 0.2).setTint(0xb0b0c0); layers.push(front);
+      for (let j = 0; j < 2; j++) {
+        const fog = this.add.image(j ? 1500 : 400, j ? 760 : 380, 'softdot').setScale(j ? 70 : 50, j ? 14 : 18).setTint(j ? 0x10122e : 0x2a3a7a).setAlpha(0).setDepth(5);
+        fog.setData('fog', 0.35 - j * 0.1); layers.push(fog);
+      }
     } else {
       const g = this.add.graphics(); g.fillGradientStyle(0x0a1240, 0x0a1240, 0x1a0f3a, 0x1a0f3a, 1); g.fillRect(0, 130, 1920, 790);
       this.add.text(960, 520, p.line.text, { fontFamily: FONT, fontSize: '40px', color: '#8088b8', align: 'center', wordWrap: { width: 1400 } }).setOrigin(0.5);
     }
     const k = [0.6, 1, 1.5], dur = p.dur * 1000;
     layers.forEach((l, j) => {
-      l.setAlpha(0); this.tweens.add({ targets: l, alpha: 1, duration: 700 });
+      const target = (l.getData('fog') as number | undefined) ?? 1;
+      l.setAlpha(0); this.tweens.add({ targets: l, alpha: target, duration: 700 });
       const s0 = l.scale;
       if (p.move === 'zoomin') this.tweens.add({ targets: l, scale: s0 * (1 + 0.06 * k[j]), duration: dur });
       if (p.move === 'zoomout') { l.setScale(s0 * (1 + 0.07 * k[j])); this.tweens.add({ targets: l, scale: s0, duration: dur }); }
-      if (p.move === 'panright') this.tweens.add({ targets: l, x: 960 - 60 * k[j], duration: dur });
+      if (p.move === 'panright') this.tweens.add({ targets: l, x: l.x - 60 * k[j], duration: dur });
+      if (j > 0) this.tweens.add({ targets: l, x: l.x + (j === 1 ? 140 : -220), duration: dur });
     });
     // частицы и вспышки плана
     const fx: Phaser.GameObjects.Particles.ParticleEmitter[] = [];
