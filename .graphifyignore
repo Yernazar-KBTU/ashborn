@@ -1,0 +1,17 @@
+# Art and references: no semantic pass over images (saves tokens)
+concepts/
+references/
+art/
+audio/
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.mp4
+*.webm
+*.wav
+*.mp3
+*.ogg
+.studioigor/captures/
+node_modules/
+dist/

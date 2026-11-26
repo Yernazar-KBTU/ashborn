@@ -1,0 +1,42 @@
+{
+  "permissions": {
+    "allow": [
+      "Read",
+      "Edit",
+      "Write",
+      "Glob",
+      "Grep",
+      "Bash(/Users/user/Downloads/Godot.app/Contents/MacOS/Godot:*)",
+      "Bash(/Users/user/.npm-global/bin/codex:*)",
+      "Bash(python3:*)",
+      "Bash(open:*)",
+      "Bash(ls:*)",
+      "Bash(mkdir:*)",
+      "Bash(cp:*)",
+      "Bash(mv:*)",
+      "Bash(cat:*)",
+      "Bash(head:*)",
+      "Bash(tail:*)",
+      "Bash(grep:*)",
+      "Bash(find:*)",
+      "Bash(sips:*)",
+      "Bash(file:*)",
+      "Bash(say:*)",
+      "Bash(afconvert:*)",
+      "Bash(ffmpeg:*)",
+      "Bash(/Users/user/.local/bin/ffmpeg:*)",
+      "Bash(node:*)",
+      "Bash(npm:*)",
+      "Bash(npx:*)",
+      "Bash(git:*)",
+      "WebFetch(domain:academy.studioigor.com)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:raw.githubusercontent.com)"
+    ],
+    "deny": [
+      "Bash(git push:*)",
+      "Bash(npm publish:*)",
+      "Bash(npm audit fix --force:*)"
+    ]
+  }
+}
