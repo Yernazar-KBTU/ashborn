@@ -1,0 +1,2 @@
+[{"t": 0.3, "keydown": "ArrowRight"}, {"t": 1.45, "key": "Space", "hold": 0.4}, {"t": 2.5, "key": "Space", "hold": 0.4},
+ {"t": 3.2, "key": "ShiftLeft"}, {"t": 4.6, "keyup": "ArrowRight"}]

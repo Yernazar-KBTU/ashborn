@@ -1,0 +1,19 @@
+{
+  "runSpeed": 650,
+  "jumpHeight": 320,
+  "timeToApex": 0.36,
+  "fallGravityMul": 1.5,
+  "jumpCutMul": 0.45,
+  "maxFall": 1900,
+  "coyote": 0.1,
+  "jumpBuffer": 0.12,
+  "dashDistance": 370,
+  "dashTime": 0.2,
+  "dashCooldown": 0.3,
+  "dashBuffer": 0.1,
+  "ledgeAssist": 18,
+  "chainLength": 420,
+  "chainPullSpeed": 1300,
+  "swingGravity": 2600,
+  "swingDamping": 0.996
+}

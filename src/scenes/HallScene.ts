@@ -1,24 +1,27 @@
 import Phaser from 'phaser';
 import r1 from '../data/halls/r1.json';
-import { type Body, type HallData, moveBody } from '../systems/hall';
+import { type HallData } from '../systems/hall';
+import { type Mover, newMover, STEP, stepMover } from '../systems/mover';
+import { Input } from '../core/input';
+import { loadParams } from '../gyms/movePanel';
 import { type KairAnim, KairView } from '../view/Kair';
 
 // Зал одной картиной (шаг 3): даль + картина пепла, под ней ожившая; волна возрождения по маске.
-const STEP = 1 / 60;
-const RUN = 650, JUMP_V = 1250, GRAV = 2700, DASH_V = 1850, DASH_T = 0.2, THROW_D = 420;
+const THROW_D = 420;
 type Act = { kind: KairAnim | 'runattack'; t: number; dur: number };
 
 export class HallScene extends Phaser.Scene {
   private hall = r1 as HallData;
-  private hero: Body = { x: 0, y: 0, vx: 0, vy: 0, w: 56, h: 150, onGround: false };
+  private hero: Mover = newMover(0, 0);
+  private prev = { x: 0, y: 0 };
+  private inp = new Input();
+  private mp = loadParams();
   private face = 1;
   private kair!: KairView;
   private act?: Act;
   private combo = 0; private comboT = 0; private stage = 0;
   private heroLight!: Phaser.GameObjects.Light;
-  private keys!: Record<string, Phaser.Input.Keyboard.Key>;
   private acc = 0;
-  private jumpQueued = false;
   private reborn = false;
   private waveR = -1;
   private waveMask!: Phaser.GameObjects.Graphics;
@@ -135,17 +138,12 @@ export class HallScene extends Phaser.Scene {
     this.altarFire = this.add.graphics().setDepth(5).setBlendMode(Phaser.BlendModes.ADD);
     this.waveRing = this.add.graphics().setDepth(6).setBlendMode(Phaser.BlendModes.ADD);
 
-    this.hero.x = h.spawn.x; this.hero.y = h.spawn.y;
+    this.hero.x = h.spawn.x; this.hero.y = h.spawn.y; this.prev = { x: h.spawn.x, y: h.spawn.y };
     this.makeFlameTexture();
     this.kair = new KairView(this, 10);
     this.heroLight = this.lights.addLight(0, 0, 460, 0xff9a40, 1.6);
 
     const kb = this.input.keyboard!;
-    this.keys = kb.addKeys('LEFT,RIGHT,A,D,X,J,DOWN,S') as Record<string, Phaser.Input.Keyboard.Key>;
-    for (const k of ['SPACE', 'UP', 'W', 'Z', 'K']) kb.on(`keydown-${k}`, () => (this.jumpQueued = true));
-    for (const k of ['X', 'J']) kb.on(`keydown-${k}`, () => { this.tryAltar(); this.attack(); });
-    for (const k of ['C', 'L']) kb.on(`keydown-${k}`, () => this.startAct('throw', 0.55));
-    kb.on('keydown-SHIFT', () => this.startAct('dash', DASH_T));
     kb.on('keydown-H', () => this.startAct('hurt', 0.35));
     kb.on('keydown-R', () => this.startAct('rebirth', 1.0));
     for (const n of [0, 1, 2, 3]) kb.on(`keydown-${['ZERO', 'ONE', 'TWO', 'THREE'][n]}`, () => (this.stage = n));
@@ -162,15 +160,15 @@ export class HallScene extends Phaser.Scene {
 
     if (q.get('state') === 'reborn') this.setReborn();
     const camX = q.get('cam');
-    if (camX) this.hero.x = Number(camX);
+    if (camX) this.hero.x = this.prev.x = Number(camX);
     if (q.get('nohero') === '1') { this.kair.sprite.setVisible(false); this.kair.sprite.setAlpha(0); this.heroLight.setIntensity(0); this.noHero = true; }
     window.__GAME__ = {
-      ready: true, lightAltar: () => this.lightAltar(), teleport: (x: number) => { this.hero.x = x; },
+      ready: true, lightAltar: () => this.lightAltar(), teleport: (x: number) => { this.hero.x = this.prev.x = x; },
       act: (k: KairAnim, dur: number) => this.startAct(k, dur), attack: () => this.attack(), stage: (n: number) => { this.stage = n; },
       face: (f: number) => { this.face = f; },
       // снимок одного места: герой и камера сразу в точке (для съёмки одинаковых кадров)
       snap: (x: number) => {
-        this.hero.x = x; this.hero.vy = 0;
+        this.hero.x = this.prev.x = x; this.hero.vy = 0; this.prev.y = this.hero.y;
         const cam = this.cameras.main;
         cam.scrollX = Phaser.Math.Clamp(x + this.face * 220 - cam.width / 2, 0, this.hall.width - cam.width);
       },
@@ -181,7 +179,7 @@ export class HallScene extends Phaser.Scene {
   private attack() {
     const b = this.hero;
     if (this.act && this.act.kind !== 'runattack') return;
-    if (!b.onGround && (this.keys.DOWN.isDown || this.keys.S.isDown)) { this.startAct('downstrike', 0.6); return; }
+    if (!b.onGround && this.inp.isDown('down')) { this.startAct('downstrike', 0.6); return; }
     if (b.onGround && Math.abs(b.vx) < 1) {
       this.combo = this.comboT > 0 ? (this.combo % 3) + 1 : 1;
       this.startAct(`attack${this.combo}` as KairAnim, 0.42);
@@ -277,48 +275,45 @@ export class HallScene extends Phaser.Scene {
   }
 
   update(_t: number, dtMs: number) {
-    this.acc += Math.min(dtMs / 1000, 0.25);
-    while (this.acc >= STEP) { this.step(STEP); this.acc -= STEP; }
-    this.draw();
+    this.inp.poll();
+    if (this.inp.take('attack')) { this.tryAltar(); this.attack(); }
+    if (this.inp.take('throw')) this.startAct('throw', 0.55);
+    this.acc += Math.min(dtMs / 1000, 0.1);
+    const press = { jump: this.inp.take('jump'), dash: this.inp.take('dash'), hook: this.inp.take('hook') };
+    while (this.acc >= STEP) {
+      this.prev = { x: this.hero.x, y: this.hero.y };
+      this.step(STEP, press);
+      press.jump = press.dash = press.hook = false;
+      this.acc -= STEP;
+    }
+    this.draw(this.acc / STEP);
   }
 
-  private step(dt: number) {
+  private step(dt: number, press: { jump: boolean; dash: boolean; hook: boolean }) {
     const b = this.hero;
-    const left = this.keys.LEFT.isDown || this.keys.A.isDown;
-    const right = this.keys.RIGHT.isDown || this.keys.D.isDown;
     const a = this.act;
-    const locked = a && (a.kind === 'hurt' || a.kind === 'rebirth');
-    b.vx = locked ? 0 : (right ? RUN : 0) - (left ? RUN : 0);
-    if (b.vx && !(a && a.kind.startsWith('attack'))) this.face = Math.sign(b.vx);
-    if (a && a.kind.startsWith('attack') && b.onGround) b.vx = 0; // стоячая серия
-    if (this.noHero) { b.vx = 0; }
-    if (this.jumpQueued && b.onGround && !locked) { b.vy = -JUMP_V; this.kair.play('jump', true); }
-    this.jumpQueued = false;
-    if (a?.kind === 'dash') { b.vx = this.face * DASH_V; b.vy = 0; }
-    else if (a?.kind === 'downstrike') b.vy = Math.max(b.vy, a.t > 0.12 ? 1500 : 0);
-    else b.vy = Math.min(b.vy + GRAV * dt, 1800);
+    const locked = !!a && (a.kind === 'hurt' || a.kind === 'rebirth');
+    const standingAttack = !!a && a.kind.startsWith('attack') && b.onGround;
+    const dir = locked || standingAttack || this.noHero ? 0 : this.inp.dir;
+    stepMover(b, { dir, jumpHeld: this.inp.isDown('jump'), jumpPressed: press.jump && !locked, dashPressed: press.dash && !locked,
+      hookPressed: press.hook, hookHeld: this.inp.isDown('hook') }, this.mp, this.hall.solids, [], this.hall.width, dt);
+    if (b.events.includes('jump')) this.kair.play('jump', true);
+    if (a?.kind === 'downstrike') b.vy = Math.max(b.vy, a.t > 0.12 ? 1500 : 0);
+    this.face = b.face;
     if (a) {
       a.t += dt;
       if (a.kind === 'throw') { const k = a.t / a.dur; this.kair.throwSickle(k < 0.2 || k > 0.92 ? 0 : Math.sin((k - 0.2) / 0.72 * Math.PI), THROW_D); }
       if (a.t >= a.dur || (a.kind === 'downstrike' && b.onGround && a.t > 0.15)) { if (a.kind === 'throw') this.kair.throwSickle(0, 0); this.act = undefined; }
     }
     this.comboT -= dt;
-    moveBody(b, this.hall.solids, dt, this.hall.width);
     if (b.y > this.hall.height + 200) { b.x = this.hall.spawn.x; b.y = this.hall.spawn.y; b.vy = 0; } // яма: возврат (перерождение — шаг 7)
     if (this.waveR >= 0) {
       this.waveR += 1500 * dt;
       if (this.waveR > 4200) this.setReborn();
     }
-    // камера: мягкое следование с опережением
-    const cam = this.cameras.main;
-    const tx = b.x + this.face * 220 - cam.width / 2;
-    cam.scrollX += (tx - cam.scrollX) * Math.min(1, dt * 4);
-    cam.scrollY = 0;
-    // кулисы чуть «плывут» против камеры, но не уходят из углов
-    for (const w of this.wings) w.im.x = w.base - ((cam.scrollX * 0.3) % 120);
   }
 
-  private draw() {
+  private draw(alpha: number) {
     const b = this.hero, t = this.time.now / 1000;
     const a = this.hall.live.find((o) => o.type === 'altar')!;
     // волна: маска (мягкий край из колец) + огненная кромка
@@ -342,13 +337,20 @@ export class HallScene extends Phaser.Scene {
     // Кайр: анимация по состоянию, опора по ступням
     const k = this.kair, act = this.act;
     if (!act || act.kind === 'runattack') {
-      const want: KairAnim = !b.onGround ? (b.vy < 0 ? 'jump' : 'fall') : Math.abs(b.vx) > 1 ? 'run' : 'idle';
+      const want: KairAnim = b.dashT > 0 ? 'dash' : !b.onGround ? (b.vy < 0 ? 'jump' : 'fall') : Math.abs(b.vx) > 1 ? 'run' : 'idle';
       if (!(want === 'jump' && k.anim === 'jump')) k.play(want);
     }
     k.stage = this.stage;
-    k.place(b.x, b.y, this.face);
-    k.update(1 / 60, b.vx, b.vy, act?.kind === 'dash');
+    const rx = this.prev.x + (b.x - this.prev.x) * alpha, ry = this.prev.y + (b.y - this.prev.y) * alpha;
+    if (b.dashT > 0 && k.anim !== 'dash') k.play('dash');
+    k.place(rx, ry, this.face);
+    k.update(1 / 60, b.vx, b.vy, b.dashT > 0);
+    // камера: мягкое следование с опережением
+    const cam = this.cameras.main;
+    cam.scrollX += (rx + this.face * 220 - cam.width / 2 - cam.scrollX) * 0.07;
+    cam.scrollY = 0;
+    for (const w of this.wings) w.im.x = w.base - ((cam.scrollX * 0.3) % 120);
     k.sprite.setVisible(!this.noHero);
-    this.heroLight.setPosition(b.x, b.y - 100).setIntensity(this.noHero ? 0 : 1.3 + 0.25 * this.stage);
+    this.heroLight.setPosition(rx, ry - 100).setIntensity(this.noHero ? 0 : 1.3 + 0.25 * this.stage);
   }
 }

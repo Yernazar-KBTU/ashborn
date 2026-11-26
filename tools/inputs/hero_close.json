@@ -1,0 +1,10 @@
+[{"t": 0.3, "eval": "window.__GAME__.snap(2300)"},
+ {"t": 1.0, "keydown": "ArrowRight"}, {"t": 1.7, "keyup": "ArrowRight"},
+ {"t": 1.9, "eval": "window.__GAME__.snap(2350)"},
+ {"t": 2.2, "key": "Space", "hold": 0.35},
+ {"t": 3.0, "key": "ShiftLeft"},
+ {"t": 3.6, "eval": "window.__GAME__.snap(2350)"},
+ {"t": 4.0, "key": "KeyX"}, {"t": 4.3, "key": "KeyX"}, {"t": 4.6, "key": "KeyX"},
+ {"t": 5.2, "key": "KeyV"},
+ {"t": 6.0, "eval": "window.__GAME__.face(-1)"},
+ {"t": 6.4, "eval": "window.__GAME__.face(1)"}]

@@ -61,7 +61,8 @@ def main():
     if height < 0:
         sc = -height / np.median([h for *_, h in frames])
     else:
-        sc = height / np.median([np.sqrt((f[..., 3] > 128).sum()) for f, *_ in frames])
+        sub = frames[int(args[args.index("--scale-from") + 1]):] if "--scale-from" in args else frames
+        sc = height / np.median([np.sqrt((f[..., 3] > 128).sum()) for f, *_ in sub])
     rm, rs = stats(np.array(Image.open(REF).convert("RGBA")).astype(float))
     out = []
     for f, ox, _ in frames:
@@ -70,6 +71,7 @@ def main():
         a = np.array(im).astype(float)
         m, s = stats(a)
         adj = (a[..., :3] - m) / s * (0.5 * s + 0.5 * rs) + (0.5 * m + 0.5 * rm)  # подгонка цвета к эталону наполовину
+        if "--no-color" in args: adj = a[..., :3]
         a[..., :3] = np.where(a[..., 3:] > 0, adj, a[..., :3]).clip(0, 255)
         out.append((a, ox * sc))
     L = max(ox for a, ox in out) + 8; R = max(a.shape[1] - ox for a, ox in out) + 8

@@ -95,12 +95,24 @@ export class KairView {
 
   // бросок серпа: расстояние 0..1 полёта (0 — в руке)
   throwSickle(k: number, dist: number) {
-    if (k <= 0) { this.flying?.setVisible(false); return; }
+    this.throwing = k > 0;
+    if (k <= 0) { if (!this.hooked) this.flying?.setVisible(false); return; }
     if (!this.flying) this.flying = this.scene.add.image(0, 0, 'sickle').setDepth(this.sprite.depth + 0.03);
     const h = this.point(HAND);
     this.flying.setVisible(true).setPosition(h.x + this.face * dist * k, h.y - 8).setFlipX(this.face < 0)
       .setRotation(this.scene.time.now / 1000 * 18 * this.face);
   }
+
+  // цепь-крюк: серп висит в кольце, цепь от руки к кольцу
+  private hooked?: { x: number; y: number };
+  hook(r?: { x: number; y: number }) {
+    this.hooked = r;
+    if (r) {
+      if (!this.flying) this.flying = this.scene.add.image(0, 0, 'sickle').setDepth(this.sprite.depth + 0.03);
+      this.flying.setVisible(true).setPosition(r.x, r.y - 20).setRotation(0).setFlipX(this.face < 0);
+    } else if (this.flying && !this.throwing) this.flying.setVisible(false);
+  }
+  private throwing = false;
 
   update(dt: number, vx: number, vy: number, dashing: boolean) {
     const t = this.scene.time.now / 1000;
@@ -115,7 +127,7 @@ export class KairView {
     if (dashing && !this.trail.emitting) this.trail.start(); else if (!dashing && this.trail.emitting) this.trail.stop();
     // цепь: в покое — висящая петля от руки к навершию; при броске — от руки к летящему серпу
     const hand = this.point(HAND);
-    this.chain.heat = 0.45 + 0.18 * this.stage;
+    this.chain.heat = 0.65 + 0.12 * this.stage;
     if (this.flying?.visible) {
       const d = Math.hypot(this.flying.x - hand.x, this.flying.y - hand.y);
       this.chain.step(dt, hand.x, hand.y + 4, this.flying.x - this.face * 8, this.flying.y + 6, d * 1.04 + 4);
@@ -131,7 +143,7 @@ export class KairView {
       const k = s.t / 0.16, r = s.kind === 3 ? 120 : 95;
       const a0 = s.face > 0 ? -1.2 * s.dir : Math.PI + 1.2 * s.dir, a1 = s.face > 0 ? 1.0 * s.dir : Math.PI - 1.0 * s.dir;
       for (let i = 0; i < 4; i++) {
-        g.lineStyle(18 - i * 4, i ? 0xffc060 : 0xff7a20, (0.75 - i * 0.12) * (1 - k));
+        g.lineStyle(16 - i * 4, [0xc23a12, 0xff6a1a, 0xffa030, 0xffd27a][i], (0.55 - i * 0.08) * (1 - k));
         g.beginPath(); g.arc(s.x, s.y, r - i * 6, Math.min(a0, a1), Math.max(a0, a1), false); g.strokePath();
       }
     }

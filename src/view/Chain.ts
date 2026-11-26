@@ -51,12 +51,16 @@ export class Chain {
       const len = Math.max(6, Math.hypot(q.x - p.x, q.y - p.y) * 1.15);
       const flick = 0.75 + 0.25 * Math.sin(t * 9 + i * 1.3);
       gl.fillStyle(0xff7a20, 0.16 * this.heat * flick).fillCircle(mx, my, 9);
-      // звено: короткая капсула вдоль цепи; через одно — ребром (тоньше), с зазором между звеньями
+      // звено: овальное кольцо вдоль цепи; через одно — ребром (узкое); раскалённая середина и тёмный край
       const side = i % 2 === 1;
-      const cx = Math.cos(ang) * len * 0.42, sy = Math.sin(ang) * len * 0.42;
-      g.lineStyle(side ? 5 : 8, 0x2a1410, 1).lineBetween(mx - cx, my - sy, mx + cx, my + sy);
-      if (!side) g.lineStyle(4, col, 1).lineBetween(mx - cx * 0.8, my - sy * 0.8, mx + cx * 0.8, my + sy * 0.8);
-      else g.lineStyle(2, col, 0.9).lineBetween(mx - cx * 0.7, my - sy * 0.7, mx + cx * 0.7, my + sy * 0.7);
+      const ca = Math.cos(ang), sa = Math.sin(ang), rx = len * 0.55, ry = side ? 2.2 : 5.5;
+      const pts: Phaser.Math.Vector2[] = [];
+      for (let k = 0; k <= 12; k++) {
+        const u = (k / 12) * Math.PI * 2, ex = Math.cos(u) * rx, ey = Math.sin(u) * ry;
+        pts.push(new Phaser.Math.Vector2(mx + ex * ca - ey * sa, my + ex * sa + ey * ca));
+      }
+      g.lineStyle(4.5, 0x2a120c, 1).strokePoints(pts, true);
+      g.lineStyle(2.2, col, 1).strokePoints(pts, true);
     }
   }
 
