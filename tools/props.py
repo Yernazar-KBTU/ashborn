@@ -32,6 +32,9 @@ def main():
             while x < len(occ) and occ[x]: x += 1
             if x - s > 12: spans.append((s, x))
         x += 1
+    while len(spans) > len(names):  # склеить ближайшие куски (дымка, мелкие искры рядом с предметом)
+        gaps = [spans[i + 1][0] - spans[i][1] for i in range(len(spans) - 1)]; i = gaps.index(min(gaps))
+        spans[i] = (spans[i][0], spans[i + 1][1]); del spans[i + 1]
     if len(spans) != len(names):
         print(f"нашёл {len(spans)} предметов, а имён {len(names)}: {spans}"); return 2
     out = ROOT / "public" / "assets" / "props"; out.mkdir(parents=True, exist_ok=True)

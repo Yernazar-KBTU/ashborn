@@ -89,7 +89,7 @@ export class GameScene extends Phaser.Scene {
     for (const p of h.props ?? []) for (const st of ['ash', 'reborn']) L(`${p.name}_${st}`, `assets/props/${p.name}_${st}.webp`);
     for (const m of h.mid ?? []) for (const st of ['ash', 'reborn']) L(`${m.name}_${st}`, `assets/landmarks/${m.name}_${st}_b.webp`);
     for (const f of h.fg ?? []) L(f.name, `assets/landmarks/${f.name}_b.webp`);
-    for (const k of ['bridge', 'lift', 'grate', 'hbrazier']) L(`mech_${k}`, `assets/props/mech_${k}.webp`);
+    for (const k of ["bridge", "lift", "grate", "hbrazier"]) L(`mech_${k}`, `assets/props/mech_${k}_ash.webp`);
     KairView.preload(this); EnemyView.preload(this);
     if (h.arena) for (const [k, m] of Object.entries(bossAnims as Record<string, { fw: number; fh: number }>)) if (!this.textures.exists(k)) this.load.spritesheet(k, `assets/boss/${k}.png`, { frameWidth: m.fw, frameHeight: m.fh });
   }
