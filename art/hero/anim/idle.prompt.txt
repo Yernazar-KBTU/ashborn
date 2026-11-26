@@ -1,0 +1,6 @@
+A 2D game sprite sheet of our hero Kair: EXACTLY the same character as image 1 (same design, colours, proportions, flaming orange-gold mane, small fire wings folded like a cloak, red scarf, dark charcoal armored body, glowing curved sickle in his right hand; NO chain). Strictly side view, facing RIGHT.
+Layout: exactly 6 frames in ONE horizontal row, equal-width cells, left to right in time order, every frame the same scale as the others, the whole body visible in every frame, wide empty gaps between frames (no overlap), every frame's feet (or lowest point when standing) on the SAME horizontal baseline near the bottom, the body centred in its cell.
+Background: perfectly flat pure magenta #FF00FF everywhere, no floor, no shadow, no ground line, no motion lines, no text, no numbers, no frame borders.
+Style exactly like image 1: soft stylized painterly, slightly cartoony like Ori and Trine, clean readable silhouette.
+Animation: IDLE loop, 6 frames: relaxed standing, gentle breathing (chest rises and falls slightly), the mane sways softly, the sickle held low and relaxed; very small differences between frames; the last frame flows into the first.
+

@@ -1,16 +1,20 @@
 import Phaser from 'phaser';
 import r1 from '../data/halls/r1.json';
 import { type Body, type HallData, moveBody } from '../systems/hall';
+import { type KairAnim, KairView } from '../view/Kair';
 
 // Зал одной картиной (шаг 3): даль + картина пепла, под ней ожившая; волна возрождения по маске.
 const STEP = 1 / 60;
-const RUN = 650, JUMP_V = 1250, GRAV = 2700;
+const RUN = 650, JUMP_V = 1250, GRAV = 2700, DASH_V = 1850, DASH_T = 0.2, THROW_D = 420;
+type Act = { kind: KairAnim | 'runattack'; t: number; dur: number };
 
 export class HallScene extends Phaser.Scene {
   private hall = r1 as HallData;
   private hero: Body = { x: 0, y: 0, vx: 0, vy: 0, w: 56, h: 150, onGround: false };
   private face = 1;
-  private heroGfx!: Phaser.GameObjects.Graphics;
+  private kair!: KairView;
+  private act?: Act;
+  private combo = 0; private comboT = 0; private stage = 0;
   private heroLight!: Phaser.GameObjects.Light;
   private keys!: Record<string, Phaser.Input.Keyboard.Key>;
   private acc = 0;
@@ -39,6 +43,7 @@ export class HallScene extends Phaser.Scene {
       this.load.image(`${id}_far_${s}`, `assets/halls/${id}/far_${s}.webp`);
     }
     this.load.image('altar', 'assets/props/altar.webp');
+    KairView.preload(this);
     for (const p of this.hall.props ?? []) for (const st of ['ash', 'reborn']) this.load.image(`${p.name}_${st}`, `assets/props/${p.name}_${st}.webp`);
     for (const m of this.hall.mid ?? []) for (const st of ['ash', 'reborn']) this.load.image(`${m.name}_${st}`, `assets/landmarks/${m.name}_${st}.webp`);
     for (const f of this.hall.fg ?? []) this.load.image(f.name, `assets/landmarks/${f.name}.webp`);
@@ -131,14 +136,19 @@ export class HallScene extends Phaser.Scene {
     this.waveRing = this.add.graphics().setDepth(6).setBlendMode(Phaser.BlendModes.ADD);
 
     this.hero.x = h.spawn.x; this.hero.y = h.spawn.y;
-    this.heroGfx = this.add.graphics().setDepth(10);
+    this.makeFlameTexture();
+    this.kair = new KairView(this, 10);
     this.heroLight = this.lights.addLight(0, 0, 460, 0xff9a40, 1.6);
 
     const kb = this.input.keyboard!;
-    this.keys = kb.addKeys('LEFT,RIGHT,A,D,X,J') as Record<string, Phaser.Input.Keyboard.Key>;
+    this.keys = kb.addKeys('LEFT,RIGHT,A,D,X,J,DOWN,S') as Record<string, Phaser.Input.Keyboard.Key>;
     for (const k of ['SPACE', 'UP', 'W', 'Z', 'K']) kb.on(`keydown-${k}`, () => (this.jumpQueued = true));
-    kb.on('keydown-X', () => this.tryAltar());
-    kb.on('keydown-J', () => this.tryAltar());
+    for (const k of ['X', 'J']) kb.on(`keydown-${k}`, () => { this.tryAltar(); this.attack(); });
+    for (const k of ['C', 'L']) kb.on(`keydown-${k}`, () => this.startAct('throw', 0.55));
+    kb.on('keydown-SHIFT', () => this.startAct('dash', DASH_T));
+    kb.on('keydown-H', () => this.startAct('hurt', 0.35));
+    kb.on('keydown-R', () => this.startAct('rebirth', 1.0));
+    for (const n of [0, 1, 2, 3]) kb.on(`keydown-${['ZERO', 'ONE', 'TWO', 'THREE'][n]}`, () => (this.stage = n));
 
     // HUD
     const hud = this.add.graphics().setScrollFactor(0).setDepth(100);
@@ -153,9 +163,11 @@ export class HallScene extends Phaser.Scene {
     if (q.get('state') === 'reborn') this.setReborn();
     const camX = q.get('cam');
     if (camX) this.hero.x = Number(camX);
-    if (q.get('nohero') === '1') { this.heroGfx.setVisible(false); this.heroLight.setIntensity(0); this.noHero = true; }
+    if (q.get('nohero') === '1') { this.kair.sprite.setVisible(false); this.kair.sprite.setAlpha(0); this.heroLight.setIntensity(0); this.noHero = true; }
     window.__GAME__ = {
       ready: true, lightAltar: () => this.lightAltar(), teleport: (x: number) => { this.hero.x = x; },
+      act: (k: KairAnim, dur: number) => this.startAct(k, dur), attack: () => this.attack(), stage: (n: number) => { this.stage = n; },
+      face: (f: number) => { this.face = f; },
       // снимок одного места: герой и камера сразу в точке (для съёмки одинаковых кадров)
       snap: (x: number) => {
         this.hero.x = x; this.hero.vy = 0;
@@ -163,6 +175,28 @@ export class HallScene extends Phaser.Scene {
         cam.scrollX = Phaser.Math.Clamp(x + this.face * 220 - cam.width / 2, 0, this.hall.width - cam.width);
       },
     } as never;
+  }
+
+  // действие героя: удар не меняет скорость бега; стоя — серия из 3 ударов, на бегу — дуга поверх бега
+  private attack() {
+    const b = this.hero;
+    if (this.act && this.act.kind !== 'runattack') return;
+    if (!b.onGround && (this.keys.DOWN.isDown || this.keys.S.isDown)) { this.startAct('downstrike', 0.6); return; }
+    if (b.onGround && Math.abs(b.vx) < 1) {
+      this.combo = this.comboT > 0 ? (this.combo % 3) + 1 : 1;
+      this.startAct(`attack${this.combo}` as KairAnim, 0.42);
+      this.kair.slashArc(this.combo);
+    } else {
+      this.act = { kind: 'runattack', t: 0, dur: 0.18 };
+      this.kair.slashArc(1);
+    }
+    this.comboT = 0.65;
+  }
+
+  private startAct(kind: KairAnim, dur: number) {
+    if (this.act && this.act.kind === 'dash' && kind !== 'dash') return;
+    this.act = { kind, t: 0, dur };
+    this.kair.play(kind, true);
   }
 
   private tryAltar() {
@@ -252,12 +286,23 @@ export class HallScene extends Phaser.Scene {
     const b = this.hero;
     const left = this.keys.LEFT.isDown || this.keys.A.isDown;
     const right = this.keys.RIGHT.isDown || this.keys.D.isDown;
-    b.vx = (right ? RUN : 0) - (left ? RUN : 0);
-    if (b.vx) this.face = Math.sign(b.vx);
+    const a = this.act;
+    const locked = a && (a.kind === 'hurt' || a.kind === 'rebirth');
+    b.vx = locked ? 0 : (right ? RUN : 0) - (left ? RUN : 0);
+    if (b.vx && !(a && a.kind.startsWith('attack'))) this.face = Math.sign(b.vx);
+    if (a && a.kind.startsWith('attack') && b.onGround) b.vx = 0; // стоячая серия
     if (this.noHero) { b.vx = 0; }
-    if (this.jumpQueued && b.onGround) b.vy = -JUMP_V;
+    if (this.jumpQueued && b.onGround && !locked) { b.vy = -JUMP_V; this.kair.play('jump', true); }
     this.jumpQueued = false;
-    b.vy = Math.min(b.vy + GRAV * dt, 1800);
+    if (a?.kind === 'dash') { b.vx = this.face * DASH_V; b.vy = 0; }
+    else if (a?.kind === 'downstrike') b.vy = Math.max(b.vy, a.t > 0.12 ? 1500 : 0);
+    else b.vy = Math.min(b.vy + GRAV * dt, 1800);
+    if (a) {
+      a.t += dt;
+      if (a.kind === 'throw') { const k = a.t / a.dur; this.kair.throwSickle(k < 0.2 || k > 0.92 ? 0 : Math.sin((k - 0.2) / 0.72 * Math.PI), THROW_D); }
+      if (a.t >= a.dur || (a.kind === 'downstrike' && b.onGround && a.t > 0.15)) { if (a.kind === 'throw') this.kair.throwSickle(0, 0); this.act = undefined; }
+    }
+    this.comboT -= dt;
     moveBody(b, this.hall.solids, dt, this.hall.width);
     if (b.y > this.hall.height + 200) { b.x = this.hall.spawn.x; b.y = this.hall.spawn.y; b.vy = 0; } // яма: возврат (перерождение — шаг 7)
     if (this.waveR >= 0) {
@@ -274,7 +319,7 @@ export class HallScene extends Phaser.Scene {
   }
 
   private draw() {
-    const b = this.hero, g = this.heroGfx, t = this.time.now / 1000;
+    const b = this.hero, t = this.time.now / 1000;
     const a = this.hall.live.find((o) => o.type === 'altar')!;
     // волна: маска (мягкий край из колец) + огненная кромка
     if (this.waveR >= 0) {
@@ -294,18 +339,16 @@ export class HallScene extends Phaser.Scene {
       this.altarLight?.setIntensity(1.25 + Math.sin(t * 11) * 0.15);
       window.__metrics!.flame = this.altarFlame.getAliveParticleCount();
     }
-    // Кайр-заглушка (эталон и анимации — шаг 5)
-    g.clear();
-    const x = b.x, y = b.y, s = this.face;
-    g.fillStyle(0x24161e, 1).fillRoundedRect(x - 20, y - 96, 40, 96, 14);
-    g.fillStyle(0xc0302a, 1).fillRect(x - 22, y - 100, 44, 12);
-    g.fillStyle(0x2e1a24, 1).fillCircle(x, y - 118, 28);
-    for (let i = 0; i < 6; i++) {
-      const fl = Math.sin(t * 9 + i) * 7;
-      g.fillStyle(i % 2 ? 0xffb43a : 0xff6a1a, 0.95);
-      g.fillTriangle(x - 26 + i * 10, y - 126, x - 18 + i * 10, y - 128, x - s * 30 - (b.vx / 40) + i * 4, y - 168 - fl);
+    // Кайр: анимация по состоянию, опора по ступням
+    const k = this.kair, act = this.act;
+    if (!act || act.kind === 'runattack') {
+      const want: KairAnim = !b.onGround ? (b.vy < 0 ? 'jump' : 'fall') : Math.abs(b.vx) > 1 ? 'run' : 'idle';
+      if (!(want === 'jump' && k.anim === 'jump')) k.play(want);
     }
-    g.fillStyle(0xfff0b0, 1).fillCircle(x + s * 11, y - 120, 5);
-    this.heroLight.setPosition(x, y - 100);
+    k.stage = this.stage;
+    k.place(b.x, b.y, this.face);
+    k.update(1 / 60, b.vx, b.vy, act?.kind === 'dash');
+    k.sprite.setVisible(!this.noHero);
+    this.heroLight.setPosition(b.x, b.y - 100).setIntensity(this.noHero ? 0 : 1.3 + 0.25 * this.stage);
   }
 }

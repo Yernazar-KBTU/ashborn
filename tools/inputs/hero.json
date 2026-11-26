@@ -1,0 +1,7 @@
+[{"t": 0.3, "key": "ArrowRight", "hold": 1.0},
+ {"t": 1.5, "key": "Space"},
+ {"t": 2.6, "key": "KeyX"}, {"t": 2.95, "key": "KeyX"}, {"t": 3.3, "key": "KeyX"},
+ {"t": 3.9, "key": "KeyC"},
+ {"t": 4.7, "key": "ArrowLeft", "hold": 0.5},
+ {"t": 5.4, "key": "ShiftLeft"},
+ {"t": 5.9, "key": "ArrowRight", "hold": 0.2}]
