@@ -131,6 +131,9 @@ export class GameScene extends Phaser.Scene {
     const img = (k: string, sf: number, depth: number) => this.textures.exists(k) ? this.add.image(0, 0, k).setOrigin(0).setScrollFactor(sf).setDepth(depth).setLighting(true) : undefined;
     const farA = img(`${id}_far_ash`, h.farParallax, 0), farR = img(`${id}_far_reborn`, h.farParallax, 1);
     if (h.farTint) { const t = Phaser.Display.Color.HexStringToColor(h.farTint).color; farA?.setTint(t); farR?.setTint(t); }
+    // даль должна покрывать весь зал с учётом параллакса (зал мог удлиниться)
+    const needW = 1920 + (h.width - 1920) * h.farParallax;
+    for (const f of [farA, farR]) if (f && f.width < needW) f.setScale(needW / f.width);
     const mp = h.midParallax ?? 0.6;
     const midA = this.add.container(0, 0).setScrollFactor(mp).setDepth(1.2), midR = this.add.container(0, 0).setScrollFactor(mp).setDepth(1.4);
     for (const m of h.mid ?? []) for (const [st, c] of [['ash', midA], ['reborn', midR]] as const) {
@@ -548,7 +551,7 @@ export class GameScene extends Phaser.Scene {
     const k: string = bb.st === 'walk' ? 'walk' : bb.st === 'windup' || bb.st === 'strike' || bb.st === 'window' ? bb.atk : bb.st === 'phase' ? 'phase' : bb.st === 'dead' ? 'dead' : 'idle';
     const key = `morn_${k}`;
     if (this.textures.exists(key)) {
-      if (!this.bossSpr) this.bossSpr = this.add.sprite(bb.x, bb.y, key).setDepth(9).setLighting(true);
+      if (!this.bossSpr) this.bossSpr = this.add.sprite(bb.x, bb.y, key).setDepth(9).setLighting(true).setScale(1.45);
       const s = this.bossSpr, bm = (bossAnims as Record<string, { ax: number; ay: number }>)[key];
       if (!this.anims.exists(key)) this.anims.create({ key, frames: this.anims.generateFrameNumbers(key), frameRate: k === 'idle' ? 6 : 8, repeat: k === 'idle' || k === 'walk' ? -1 : 0 });
       if (s.anims.currentAnim?.key !== key) s.play(key);
@@ -573,8 +576,8 @@ export class GameScene extends Phaser.Scene {
     // полоса здоровья Стража
     const hb = this.hud.boss; hb.clear();
     if (bb.st !== 'dead') {
-      hb.fillStyle(0x05061a, 0.8).fillRoundedRect(560, 1010, 800, 18, 8);
-      hb.fillStyle(bb.burn > 0 ? 0xff7a2a : 0x8a7ab8, 1).fillRoundedRect(562, 1012, 796 * Math.max(0, bb.hp / C.boss.hp), 14, 7);
+      hb.fillStyle(0x05061a, 0.8).fillRoundedRect(560, 140, 800, 18, 8);
+      hb.fillStyle(bb.burn > 0 ? 0xff7a2a : 0x8a7ab8, 1).fillRoundedRect(562, 142, 796 * Math.max(0, bb.hp / C.boss.hp), 14, 7);
     }
   }
 

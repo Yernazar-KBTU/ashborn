@@ -1,1 +1,82 @@
-{}
+{
+ "morn_idle": {
+  "fw": 285,
+  "fh": 344,
+  "ax": 0.5421,
+  "ay": 0.9881,
+  "n": 4,
+  "fps": 8,
+  "loop": false,
+  "v2": true
+ },
+ "morn_walk": {
+  "fw": 372,
+  "fh": 313,
+  "ax": 0.4637,
+  "ay": 0.9882,
+  "n": 4,
+  "fps": 8,
+  "loop": false,
+  "v2": true
+ },
+ "morn_sweep": {
+  "fw": 480,
+  "fh": 259,
+  "ax": 0.5876,
+  "ay": 0.9857,
+  "n": 4,
+  "fps": 8,
+  "loop": false,
+  "v2": true
+ },
+ "morn_slam": {
+  "fw": 418,
+  "fh": 275,
+  "ax": 0.6475,
+  "ay": 0.9742,
+  "n": 4,
+  "fps": 8,
+  "loop": false,
+  "v2": true
+ },
+ "morn_orbs": {
+  "fw": 496,
+  "fh": 362,
+  "ax": 0.5244,
+  "ay": 0.9887,
+  "n": 4,
+  "fps": 8,
+  "loop": false,
+  "v2": true
+ },
+ "morn_hurt": {
+  "fw": 306,
+  "fh": 285,
+  "ax": 0.4805,
+  "ay": 0.9874,
+  "n": 1,
+  "fps": 8,
+  "loop": false,
+  "v2": true
+ },
+ "morn_phase": {
+  "fw": 337,
+  "fh": 353,
+  "ax": 0.528,
+  "ay": 0.9884,
+  "n": 2,
+  "fps": 8,
+  "loop": false,
+  "v2": true
+ },
+ "morn_dead": {
+  "fw": 336,
+  "fh": 357,
+  "ax": 0.5383,
+  "ay": 0.9924,
+  "n": 1,
+  "fps": 8,
+  "loop": false,
+  "v2": true
+ }
+}

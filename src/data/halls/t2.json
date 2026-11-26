@@ -193,14 +193,14 @@
    "name": "statueT",
    "x": 695,
    "y": 822,
-   "scale": 0.8,
+   "scale": 0.44,
    "decor": true
   },
   {
    "name": "brazierT",
    "x": 4731,
    "y": 522,
-   "scale": 0.72,
+   "scale": 0.4,
    "glow": "fire"
   }
  ],

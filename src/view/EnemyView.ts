@@ -41,7 +41,8 @@ export class EnemyView {
     const wind = e.st === 'windup', stun = e.st === 'stun';
     if (o instanceof Phaser.GameObjects.Sprite) {
       const m = A[e.kind];
-      o.setPosition(e.x, e.y).setFlipX(e.face > 0).setOrigin(e.face > 0 ? 1 - m.ax : m.ax, m.ay);
+      const ay = e.kind === 'shade' ? 0.5 : m.ay; // летающая тень: опора в центре тела
+      o.setPosition(e.x, e.y).setFlipX(e.face > 0).setOrigin(e.face > 0 ? 1 - m.ax : m.ax, ay);
       const want = e.st === 'windup' ? 'windup' : e.st === 'strike' ? 'strike' : e.st === 'window' || stun ? 'window' : 'move';
       if (want !== this.cur) { this.cur = want; o.play(`en_${e.kind}_${want}`); }
       o.setTint(e.hurtT > 0 ? 0xffffff : wind ? 0xffd0a0 : stun ? 0x9aa0c8 : 0xffffff);
