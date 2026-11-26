@@ -1,0 +1,46 @@
+[
+ {
+  "type": "image",
+  "out": "art/fx/fire_big.png",
+  "refs": [
+   "art/hero/kair_ref_v2.png",
+   "concepts/approved/style_rebirth_wave.png"
+  ],
+  "prompt": "A high-quality 2D game animation sprite sheet: a LOOPING SACRED ALTAR FIRE burning in a bowl (the bowl is NOT drawn, only the fire), wide and lush, about as wide as tall: a bright white-gold core at the base, rich orange layered tongues, deep crimson curling tips, a few sparks breaking off; the tongues sway, split and rejoin organically from frame to frame, frame 8 flows into frame 1. Layout: a grid of exactly 8 frames: 2 rows of 4 frames, read left to right, top row first, in time order; equal cells; the fire base stays at the same spot (bottom centre of each cell) in every frame; same overall size in every frame. Background: perfectly flat pure magenta #FF00FF everywhere, no shadow, no text, no frame borders, wide empty magenta gaps between frames and rows, nothing touches another frame. Style exactly like the reference images: soft stylized painterly, slightly cartoony like Ori and Trine, hand-painted fire with clear shapes (not blurry, not photographic), beautiful layered tongues."
+ },
+ {
+  "type": "image",
+  "out": "art/fx/fire_mid.png",
+  "refs": [
+   "art/hero/kair_ref_v2.png",
+   "concepts/approved/style_combat.png"
+  ],
+  "prompt": "A high-quality 2D game animation sprite sheet: a LOOPING BRAZIER FIRE (only the fire, no brazier), medium size, a little taller than wide, licking flames leaning slightly as if in a draft: white-gold core, orange body, crimson tips, small embers; organic flicker between frames, frame 8 flows into frame 1. Layout: a grid of exactly 8 frames: 2 rows of 4 frames, read left to right, top row first, in time order; equal cells; the fire base stays at the same spot (bottom centre of each cell) in every frame; same overall size in every frame. Background: perfectly flat pure magenta #FF00FF everywhere, no shadow, no text, no frame borders, wide empty magenta gaps between frames and rows, nothing touches another frame. Style exactly like the reference images: soft stylized painterly, slightly cartoony like Ori and Trine, hand-painted fire with clear shapes (not blurry, not photographic), beautiful layered tongues."
+ },
+ {
+  "type": "image",
+  "out": "art/fx/fire_small.png",
+  "refs": [
+   "art/hero/kair_ref_v2.png",
+   "concepts/approved/style_main.png"
+  ],
+  "prompt": "A high-quality 2D game animation sprite sheet: a LOOPING SMALL TORCH FLAME (only the flame), tall and narrow like a candle-torch flame with one main tongue and two small side tongues, white-gold core, orange, crimson tip; gentle elegant flicker, frame 8 flows into frame 1. Layout: a grid of exactly 8 frames: 2 rows of 4 frames, read left to right, top row first, in time order; equal cells; the fire base stays at the same spot (bottom centre of each cell) in every frame; same overall size in every frame. Background: perfectly flat pure magenta #FF00FF everywhere, no shadow, no text, no frame borders, wide empty magenta gaps between frames and rows, nothing touches another frame. Style exactly like the reference images: soft stylized painterly, slightly cartoony like Ori and Trine, hand-painted fire with clear shapes (not blurry, not photographic), beautiful layered tongues."
+ },
+ {
+  "type": "image",
+  "out": "art/fx/slash_anim.png",
+  "refs": [
+   "art/hero/v3/attack1_raw.png",
+   "concepts/approved/style_combat.png"
+  ],
+  "prompt": "A high-quality 2D game VFX animation sprite sheet: a FIERY REAPER SLASH, a big crescent arc of fire left by a huge scythe blade swinging from upper-left to lower-right, seen from the side: 1 a thin bright white-gold line appearing, 2 the crescent forming with a hot white edge, 3 full wide crescent of layered orange flame with a white-gold leading edge and crimson trailing wisps, 4 crescent at full size starting to break into flame tongues, 5 dissolving into curling flame wisps and sparks, 6 last faint embers. Every frame the arc sits in the same place in its cell. Layout: a grid of exactly 6 frames: 2 rows of 3 frames, read left to right, top row first; equal cells. Background: perfectly flat pure magenta #FF00FF everywhere, no shadow, no text, no frame borders, wide empty magenta gaps between frames and rows, nothing touches another frame. Style exactly like the reference images: soft stylized painterly, slightly cartoony like Ori and Trine, hand-painted fire with clear shapes (not blurry, not photographic), beautiful layered tongues."
+ },
+ {
+  "type": "image",
+  "out": "art/fx/impact_anim.png",
+  "refs": [
+   "concepts/approved/style_combat.png"
+  ],
+  "prompt": "A high-quality 2D game VFX animation sprite sheet: a FIRE HIT IMPACT burst for a melee hit: 1 a small white-gold flash star, 2 a bright starburst with sharp rays, 3 an expanding ring of orange flame with sparks flying out, 4 the ring breaking into flame petals, 5 curling smoke wisps and embers, 6 last embers fading. Centred in each cell, same centre every frame. Layout: a grid of exactly 6 frames: 2 rows of 3 frames, read left to right, top row first; equal cells. Background: perfectly flat pure magenta #FF00FF everywhere, no shadow, no text, no frame borders, wide empty magenta gaps between frames and rows, nothing touches another frame. Style exactly like the reference images: soft stylized painterly, slightly cartoony like Ori and Trine, hand-painted fire with clear shapes (not blurry, not photographic), beautiful layered tongues."
+ }
+]

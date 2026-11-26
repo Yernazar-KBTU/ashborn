@@ -24,8 +24,9 @@ for p in (ROOT / "src/data/halls").glob("*.json"):
     h["pitsList"] = [{"a": a, "b": b} for a, b in h.pop("pits", [])]
     for k in ("parts",): h.pop(k, None)
     (U / "Data/halls" / p.name).write_text(json.dumps(h, ensure_ascii=False))
-for f in ("hero_anims", "enemy_anims", "boss_anims"):
-    d = json.loads((ROOT / f"src/data/{f}.json").read_text())
+for f in ("hero_anims", "enemy_anims", "boss_anims", "fx_anims"):
+    fp = ROOT / f"src/data/{f}.json"
+    d = json.loads(fp.read_text()) if fp.exists() else {}
     (U / f"Data/{f}.json").write_text(json.dumps({"items": [{"name": k, **v} for k, v in d.items() if "sheet" not in v]}))
 dlg = json.loads((ROOT / "src/data/dialogue.json").read_text())
 (U / "Data/dialogue.json").write_text(json.dumps({"lines": dlg["lines"]}, ensure_ascii=False))

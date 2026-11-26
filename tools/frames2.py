@@ -59,6 +59,7 @@ def main():
             f = band[:, x0:x1]
             v = f[..., :3].max(axis=2)
             dark = (f[..., 3] > 160) & (v < 110)
+            if "--nofeet" in a: dark = f[..., 3] > 100  # эффекты: опора — низ всей фигуры
             ys, xs = np.where(dark)
             feet = ys.max() if len(ys) else f.shape[0] - 1
             near = ys > feet - 0.12 * f.shape[0]

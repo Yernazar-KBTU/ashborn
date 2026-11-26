@@ -1,0 +1,52 @@
+{
+ "fire_big": {
+  "fw": 198,
+  "fh": 213,
+  "ax": 0.5157,
+  "ay": 0.9831,
+  "n": 8,
+  "fps": 12,
+  "loop": true,
+  "v2": true
+ },
+ "fire_mid": {
+  "fw": 154,
+  "fh": 195,
+  "ax": 0.4511,
+  "ay": 0.9815,
+  "n": 8,
+  "fps": 12,
+  "loop": true,
+  "v2": true
+ },
+ "fire_small": {
+  "fw": 118,
+  "fh": 212,
+  "ax": 0.4836,
+  "ay": 0.9849,
+  "n": 8,
+  "fps": 12,
+  "loop": true,
+  "v2": true
+ },
+ "slash_anim": {
+  "fw": 439,
+  "fh": 276,
+  "ax": 0.7631,
+  "ay": 0.9725,
+  "n": 6,
+  "fps": 30,
+  "loop": false,
+  "v2": true
+ },
+ "impact_anim": {
+  "fw": 348,
+  "fh": 333,
+  "ax": 0.4905,
+  "ay": 0.9766,
+  "n": 6,
+  "fps": 28,
+  "loop": false,
+  "v2": true
+ }
+}
