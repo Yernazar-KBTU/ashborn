@@ -21,3 +21,5 @@
 ## License registry
 | asset / pack | source (URL) | license | author | path | attribution |
 |---|---|---|---|---|---|
+
+| Cormorant Garamond (шрифт) | Google Fonts / Cormorant Project | SIL OFL 1.1 | Unity: Assets/Resources/Fonts |
