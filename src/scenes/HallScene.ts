@@ -214,10 +214,11 @@ export class HallScene extends Phaser.Scene {
       frequency: 18, quantity: 2, emitting: false,
     }).setDepth(5);
     // ядро: светлое, низкое, в нижней трети пламени
-    const core = this.add.particles(x, y - 4 * s, 'softdot', {
-      x: { min: -26 * s, max: 26 * s }, speedY: { min: -110 * s, max: -60 * s }, lifespan: { min: 300, max: 480 },
-      scale: { start: 2.4 * s, end: 0.8 * s }, alpha: { start: 0.55, end: 0 }, color: [0xfff4c8, 0xffe9a0, 0xffb43a],
-      blendMode: 'ADD', frequency: 40, quantity: 1, emitting: false,
+    // ядро: неровная приплюснутая капля у края чаши, вливается в низ языков (без круга-«лампочки»)
+    const core = this.add.particles(x, y + 10 * s, 'flame', {
+      x: { min: -40 * s, max: 40 * s }, speedY: { min: -90 * s, max: -40 * s }, lifespan: { min: 260, max: 420 },
+      scaleX: { start: 1.5 * s, end: 0.6 * s }, scaleY: { start: 0.55 * s, end: 0.9 * s }, rotate: { min: -20, max: 20 },
+      alpha: { start: 0.45, end: 0 }, color: [0xfff4c8, 0xffe9a0, 0xffb43a], blendMode: 'ADD', frequency: 26, quantity: 1, emitting: false,
     }).setDepth(5.05);
     const sparks = this.add.particles(x, y - 20 * s, 'softdot', {
       x: { min: -40 * s, max: 40 * s }, speedY: { min: -380, max: -200 }, speedX: { min: -60, max: 60 },
