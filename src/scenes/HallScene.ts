@@ -48,6 +48,11 @@ export class HallScene extends Phaser.Scene {
     const h = this.hall, id = h.id;
     const q = new URLSearchParams(location.search);
     this.cameras.main.setBackgroundColor(h.air);
+    if (!this.textures.exists('softdot')) {
+      const dot = this.make.graphics({}, false);
+      for (let i = 16; i > 0; i--) dot.fillStyle(0xffffff, 0.06 + (16 - i) * 0.012).fillCircle(16, 16, i);
+      dot.generateTexture('softdot', 32, 32);
+    }
     this.cameras.main.setBounds(0, 0, h.width, h.height);
     this.lights.enable().setAmbientColor(0xb4bce0);
     // тёмные края кадра (кулисы светом): углы темнее центра, как в концептах
@@ -55,7 +60,7 @@ export class HallScene extends Phaser.Scene {
       const cv = this.textures.createCanvas('vignette', 960, 540)!;
       const ctx = cv.getContext();
       const g = ctx.createRadialGradient(480, 250, 160, 480, 270, 620);
-      g.addColorStop(0, 'rgba(5,6,26,0)'); g.addColorStop(0.5, 'rgba(5,6,26,0.16)'); g.addColorStop(1, 'rgba(5,6,26,0.78)');
+      g.addColorStop(0, 'rgba(5,6,26,0)'); g.addColorStop(0.45, 'rgba(5,6,26,0.18)'); g.addColorStop(1, 'rgba(5,6,26,0.86)');
       ctx.fillStyle = g; ctx.fillRect(0, 0, 960, 540); cv.refresh();
     }
     this.add.image(0, 0, 'vignette').setOrigin(0).setScale(2).setScrollFactor(0).setDepth(49);
@@ -82,6 +87,8 @@ export class HallScene extends Phaser.Scene {
       pitG.fillGradientStyle(0x040a26, 0x040a26, 0x040a26, 0x040a26, 0, 0, 1, 1);
       pitG.fillRect(x0 - 70, 790, x1 - x0 + 140, 170);
       pitG.fillStyle(0x040a26, 1).fillRect(x0 - 70, 960, x1 - x0 + 140, h.height - 960);
+      // мягкое тёмное пятно над провалом: бугры дали на высоте пути уходят в тень
+      this.add.image((x0 + x1) / 2, 720, 'softdot').setScale(16, 10).setTint(0x040a26).setAlpha(0.75).setDepth(1.55);
     }
     // игровой план: картина зала + живые предметы
     const hallAsh = this.add.container(0, 0).setDepth(2);
@@ -118,9 +125,6 @@ export class HallScene extends Phaser.Scene {
     const a = h.live.find((o) => o.type === 'altar')!;
     this.add.image(a.x, a.y + 4, 'altar').setOrigin(0.5, 1).setDepth(4).setLighting(true);
     // мягкая точка для частиц огня
-    const dot = this.make.graphics({}, false);
-    for (let i = 16; i > 0; i--) dot.fillStyle(0xffffff, 0.06 + (16 - i) * 0.012).fillCircle(16, 16, i);
-    dot.generateTexture('softdot', 32, 32);
     this.makeFlameTexture();
     this.altarFlame = this.makeFire(a.x, a.y - 150, 1.0);
     this.altarFire = this.add.graphics().setDepth(5).setBlendMode(Phaser.BlendModes.ADD);
@@ -171,6 +175,7 @@ export class HallScene extends Phaser.Scene {
     const a = this.hall.live.find((o) => o.type === 'altar')!;
     this.waveR = 0;
     this.altarLight = this.lights.addLight(a.x, a.y - 300, 800, 0xffb050, 1.3);
+    this.lights.addLight(a.x, a.y - 20, 420, 0xff9a40, 1.3); // тёплая лужа на верхе помоста
     this.altarFlame.start();
     this.lightBraziers();
     this.cameras.main.flash(180, 255, 200, 140);
@@ -193,7 +198,7 @@ export class HallScene extends Phaser.Scene {
     if (this.textures.exists('flame')) return;
     const cv = this.textures.createCanvas('flame', 48, 80)!; const c = cv.getContext();
     const g = c.createRadialGradient(24, 58, 2, 24, 50, 30);
-    g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.6, 'rgba(255,255,255,0.85)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    g.addColorStop(0, 'rgba(255,255,255,0.95)'); g.addColorStop(0.5, 'rgba(255,255,255,0.75)'); g.addColorStop(1, 'rgba(255,255,255,0)');
     c.fillStyle = g; c.beginPath(); c.moveTo(24, 2);
     c.bezierCurveTo(40, 30, 46, 50, 40, 66); c.bezierCurveTo(34, 80, 14, 80, 8, 66); c.bezierCurveTo(2, 50, 8, 30, 24, 2); c.fill(); cv.refresh();
   }
@@ -203,9 +208,9 @@ export class HallScene extends Phaser.Scene {
     const glow = this.add.image(x, y - 30 * s, 'softdot').setScale(9 * s, 7 * s).setTint(0xff8a2a).setAlpha(0)
       .setBlendMode(Phaser.BlendModes.ADD).setDepth(4.9);
     const e = this.add.particles(x, y, 'flame', {
-      x: { min: -55 * s, max: 55 * s }, speedY: { min: -260 * s, max: -140 * s }, speedX: { min: -25, max: 25 },
-      lifespan: { min: 380, max: 700 }, scale: { start: 1.25 * s, end: 0.25 * s }, alpha: { start: 0.95, end: 0 },
-      rotate: { min: -12, max: 12 }, color: [0xffe9a0, 0xffb43a, 0xff6a1a, 0xc23a12], colorEase: 'quad.out',
+      x: { min: -50 * s, max: 50 * s }, speedY: { min: -420 * s, max: -240 * s }, speedX: { min: -25, max: 25 },
+      lifespan: { min: 450, max: 800 }, scale: { start: 1.7 * s, end: 0.3 * s }, alpha: { start: 0.85, end: 0 },
+      rotate: { min: -12, max: 12 }, color: [0xffc860, 0xffa030, 0xff6a1a, 0xc23a12], colorEase: 'sine.out',
       frequency: 18, quantity: 2, emitting: false,
     }).setDepth(5);
     const sparks = this.add.particles(x, y - 20 * s, 'softdot', {
@@ -214,7 +219,7 @@ export class HallScene extends Phaser.Scene {
       blendMode: 'ADD', frequency: 120, emitting: false,
     }).setDepth(5.1);
     const start = e.start.bind(e);
-    e.start = (...args: Parameters<typeof e.start>) => { sparks.start(); this.tweens.add({ targets: glow, alpha: 0.35, duration: 400 }); return start(...args); };
+    e.start = (...args: Parameters<typeof e.start>) => { sparks.start(); this.tweens.add({ targets: glow, alpha: 0.5, duration: 400 }); return start(...args); };
     return e;
   }
 
@@ -224,7 +229,7 @@ export class HallScene extends Phaser.Scene {
     for (const l of this.ashLayers) l.setVisible(false);
     this.waveRing.clear();
     const a = this.hall.live.find((o) => o.type === 'altar')!;
-    if (!this.altarLight) this.altarLight = this.lights.addLight(a.x, a.y - 300, 800, 0xffb050, 1.3);
+    if (!this.altarLight) { this.altarLight = this.lights.addLight(a.x, a.y - 300, 800, 0xffb050, 1.3); this.lights.addLight(a.x, a.y - 20, 420, 0xff9a40, 1.3); }
     this.altarFlame.start();
     this.lightBraziers();
     this.goal.setText('◆ Алтарь зажжён');

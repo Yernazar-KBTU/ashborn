@@ -346,13 +346,48 @@ def cmd_coolfar(hp):
     hsv = np.array(Image.fromarray(a).convert("HSV")).astype(float)
     hh, ss, vv = hsv[..., 0], hsv[..., 1], hsv[..., 2]
     warm = (hh > 8) & (hh < 40) & (ss > 60) & (vv > 70)
-    hsv[..., 1] = np.where(warm, ss * 0.3, ss); hsv[..., 2] = np.where(warm, vv * 0.82, vv)
-    hsv[..., 0] = np.where(warm, (hh + 120) % 256, hh) * 0 + np.where(warm, 128, hh)  # остаток тона — холодный бирюзовый
+    hsv[..., 1] = np.where(warm, np.maximum(ss * 0.45, 95), ss); hsv[..., 2] = np.where(warm, vv * 0.8, vv)
+    hsv[..., 0] = np.where(warm, 135, hh)  # холодный бирюзовый #5C93A2
     out = Image.fromarray(hsv.astype(np.uint8), mode="HSV").convert("RGB")
     out.save(f); out.save(pub_dir(h) / "far_reborn.webp", quality=88, method=6)
     print("coolfar: готово")
 
 
+def cmd_volume(hp, state, strength="1.0"):
+    """Объём лицевых блоков кладки: по найденным швам свет сверху камня, тень книзу, светлое ребро под швом."""
+    from PIL import ImageFilter
+    h = load_hall(hp); k = float(strength)
+    for i, (a0, b0) in enumerate(h["parts"]):
+        f = art_dir(h) / f"{state}_p{i}_cut.png"
+        a = np.array(Image.open(f).convert("RGBA")).astype(float)
+        rgb, al = a[..., :3], a[..., 3]
+        L = rgb @ np.array([0.2126, 0.7152, 0.0722])
+        Lb = np.array(Image.fromarray(L.astype(np.uint8)).filter(ImageFilter.GaussianBlur(14))).astype(float)
+        seam = (L < Lb * 0.72) | (al < 128)
+        H, W = L.shape
+        ys = np.arange(H)[:, None].repeat(W, 1)
+        top = np.maximum.accumulate(np.where(seam, ys, -1), axis=0)
+        bot = np.flipud(np.minimum.accumulate(np.flipud(np.where(seam, ys, H)), axis=0))
+        hgt = np.clip(bot - top, 1, None); t = (ys - top) / hgt
+        region = np.zeros((H, W), bool)
+        for so in h["solids"]:
+            x0, x1 = max(so["x"], a0) - a0, min(so["x"] + so["w"], b0) - a0
+            if x1 > x0:
+                region[so["y"] + 38: min(H, so["y"] + so["h"] + (400 if so["kind"] == "floor" else 0)), x0:x1] = True
+        hsv = np.array(Image.fromarray(rgb.astype(np.uint8)).convert("HSV")).astype(float)
+        gold = (hsv[..., 0] > 15) & (hsv[..., 0] < 45) & (hsv[..., 1] > 90)
+        use = region & ~seam & ~gold & (hgt > 18) & (hgt < 260)
+        fac = 1 + k * (0.16 - 0.36 * t)            # верх камня светлее, низ темнее (~30% перепад)
+        fac += k * 0.14 * np.exp(-((ys - top) / 5.0) ** 2)  # светлое скруглённое ребро
+        fac = np.where(use, fac, 1.0)
+        fac = np.array(Image.fromarray(((fac - 0.5) * 200).clip(0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(2))).astype(float) / 200 + 0.5
+        dark_seam = region & seam & (al > 128)
+        fac = np.where(dark_seam, 0.8, fac)
+        rgb = (rgb * fac[..., None]).clip(0, 255)
+        Image.fromarray(np.dstack([rgb, al]).astype(np.uint8)).save(f)
+    print("volume: готово")
+
+
 if __name__ == "__main__":
     c, *args = sys.argv[1:]
-    sys.exit({"markup": cmd_markup, "prompt": cmd_prompt, "fit": cmd_fit, "stitch": cmd_stitch, "far": cmd_far, "nudge": cmd_nudge, "grade": cmd_grade, "moss": cmd_moss, "coolfar": cmd_coolfar}[c](*args) or 0)
+    sys.exit({"markup": cmd_markup, "prompt": cmd_prompt, "fit": cmd_fit, "stitch": cmd_stitch, "far": cmd_far, "nudge": cmd_nudge, "grade": cmd_grade, "moss": cmd_moss, "coolfar": cmd_coolfar, "volume": cmd_volume}[c](*args) or 0)
