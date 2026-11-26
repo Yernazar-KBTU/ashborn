@@ -1,7 +1,7 @@
 # studioigor — Ashborn
 
 PROJECT: Ashborn
-PHASE: 1 — Idea
+PHASE: 2 — Style
 UPDATED: 2026-11-26 18:28
 
 ## Now

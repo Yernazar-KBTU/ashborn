@@ -1,0 +1,9 @@
+Repaint image 1 (an in-game screenshot of our 2D side-view metroidvania) as a DEEP-TONE version of the exact same hall. Keep everything identical: camera, composition, the hero Kair (same design, same size and pose on the chained platform), the floor masonry, the hanging platform on two chains, the burning ring, the sun emblem on the wall, the ash creatures, the flying shade, the banners, the HUD (three feathers top-left, objective text top-right "Зажги солнечный алтарь").
+Change ONLY the lighting and tone:
+- 50-60% of the frame sits in dark saturated blue-indigo shadow (not grey, not black);
+- dark soft blurred foreground silhouettes only at the far left and right edges, at most 20% of the screen;
+- light falls in patches: cold turquoise moonlight shafts from the arched window, pools of light on the path;
+- the ONLY warm colour comes from fire: Kair's flaming mane and wings, his sickle, the burning ring; warm glow spills softly around them with bloom;
+- the back wall recedes into darker, softer, hazier indigo air; less detail in the background;
+- the gameplay plane is clearly brighter, more contrasting and more saturated than the background: the thick soft ash caps on top of the floor and the platform are the lightest shapes, with a crisp readable top edge.
+Style stays the same as image 1: soft stylized painterly, slightly cartoony like Ori and Trine, rounded simplified shapes, big brush strokes, no fine detail, no cracks, no grunge, saturated cold blues, turquoise and violet. Not dark realistic fantasy. Landscape 16:9, no magenta anywhere.

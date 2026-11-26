@@ -30,3 +30,13 @@ references/
 concepts/mood_only/
 graphify-out/cache/
 *.log
+
+# >>> studioigor:web
+node_modules/
+dist/
+.vite/
+coverage/
+test-results/
+playwright-report/
+*.log
+# <<< studioigor:web
